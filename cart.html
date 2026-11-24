@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart</title>
+
+    <style>
+        :root {
+            --main-color: #2563eb;
+            --card-color: #f1f5f9;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            margin: 25px;
+        }
+
+        header {
+            color: var(--main-color);
+        }
+
+        #product-form,
+        #cart-display {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        input, select, button {
+            padding: 10px;
+            font-size: 16px;
+        }
+
+        button {
+            background-color: var(--main-color);
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .product-card {
+            background-color: var(--card-color);
+            padding: 12px;
+            border-radius: 8px;
+        }
+
+        #error-message {
+            color: red;
+        }
+
+        #total {
+            font-weight: bold;
+            font-size: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>My Shopping Cart</h1>
+    </header>
+
+    <form id="product-form">
+        <input
+            type="text"
+            id="product-name"
+            placeholder="Product Name"
+            required
+        >
+
+        <select id="product-category" required>
+            <option value="">Choose Category</option>
+            <option value="Electronics">Electronics</option>
+            <option value="Clothes">Clothes</option>
+            <option value="Food">Food</option>
+        </select>
+
+        <input
+            type="number"
+            id="product-price"
+            placeholder="Price"
+            step="0.01"
+            required
+        >
+
+        <button type="submit">Add Product</button>
+    </form>
+
+    <p id="error-message"></p>
+
+    <section id="cart-display">
+        <h2>Products in Cart</h2>
+    </section>
+
+    <p id="total">Total: $0.00</p>
+
+    <script>
+        const form = document.getElementById("product-form");
+        const nameInput = document.getElementById("product-name");
+        const categoryInput = document.getElementById("product-category");
+        const priceInput = document.getElementById("product-price");
+        const cart = document.getElementById("cart-display");
+        const error = document.getElementById("error-message");
+        const totalDisplay = document.getElementById("total");
+
+        let products = JSON.parse(
+            localStorage.getItem("products")
+        ) || [];
+
+        function displayProducts() {
+            cart.innerHTML = "<h2>Products in Cart</h2>";
+
+            let total = 0;
+
+            products.forEach(function(product) {
+                const card = document.createElement("div");
+                card.className = "product-card";
+
+                const name = document.createElement("h3");
+                name.textContent = product.name;
+
+                const category = document.createElement("p");
+                category.textContent = "Category: " + product.category;
+
+                const price = document.createElement("p");
+                price.textContent = "Price: $" + product.price.toFixed(2);
+
+                card.appendChild(name);
+                card.appendChild(category);
+                card.appendChild(price);
+
+                cart.appendChild(card);
+
+                total += product.price;
+            });
+
+            totalDisplay.textContent =
+                "Total: $" + total.toFixed(2);
+
+            localStorage.setItem(
+                "products",
+                JSON.stringify(products)
+            );
+        }
+
+        form.addEventListener("submit", function(e) {
+            e.preventDefault();
+
+            const name = nameInput.value.trim();
+            const category = categoryInput.value;
+            const price = Number(priceInput.value);
+
+            if (name === "" || category === "") {
+                error.textContent =
+                    "Please enter all product details.";
+                return;
+            }
+
+            if (!Number.isFinite(price) || price <= 0) {
+                error.textContent =
+                    "Price must be a positive number.";
+                return;
+            }
+
+            error.textContent = "";
+
+            const product = {
+                name: name,
+                category: category,
+                price: price
+            };
+
+            products.push(product);
+
+            displayProducts();
+
+            form.reset();
+        });
+
+        displayProducts();
+    </script>
+
+</body>
+</html>

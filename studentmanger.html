@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Student Manager</title>
+<style>
+:root {
+  --main: #2563eb;
+  --bg: #f1f5f9;
+}
+
+body {
+  font-family: Arial;
+  background: var(--bg);
+  padding: 20px;
+}
+
+form, #students {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+input, button {
+  padding: 10px;
+}
+
+button {
+  background: var(--main);
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+.card {
+  background: white;
+  padding: 12px;
+  border-radius: 8px;
+  margin: 8px 0;
+}
+
+#error { color: red; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Student Manager</h1>
+</header>
+
+<form id="student-form">
+  <input id="name" type="text"
+         placeholder="Student Name" required>
+  <input id="student-id" type="text"
+         placeholder="Student ID" required>
+  <input id="grade" type="number"
+         placeholder="Grade" required>
+  <button type="submit">Add Student</button>
+</form>
+
+<p id="error"></p>
+<section id="students"></section>
+<h3 id="average">Average: 0</h3>
+
+<script>
+const form = document.getElementById("student-form");
+const studentsDiv = document.getElementById("students");
+const error = document.getElementById("error");
+const average = document.getElementById("average");
+
+let students = JSON.parse(
+  localStorage.getItem("students") || "[]"
+);
+
+function displayStudents() {
+  studentsDiv.innerHTML = "";
+  let sum = 0;
+
+  students.forEach(function(s) {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.textContent =
+      s.name + " | ID: " + s.id +
+      " | Grade: " + s.grade;
+    studentsDiv.appendChild(card);
+    sum += s.grade;
+  });
+
+  const avg = students.length
+    ? (sum / students.length).toFixed(2)
+    : 0;
+
+  average.textContent = "Average: " + avg;
+
+  localStorage.setItem(
+    "students", JSON.stringify(students)
+  );
+}
+
+form.addEventListener("submit", function(e) {
+  e.preventDefault();
+
+  const name = document.getElementById("name").value.trim();
+  const id = document.getElementById("student-id").value.trim();
+  const grade = Number(document.getElementById("grade").value);
+
+  if (grade < 0 || grade > 100) {
+    error.textContent = "Grade must be between 0 and 100";
+    return;
+  }
+
+  error.textContent = "";
+
+  students.push({ name: name, id: id, grade: grade });
+
+  displayStudents();
+  form.reset();
+});
+
+displayStudents();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Appointment Booking</title>
+
+<style>
+:root {
+  --primary: #0f766e;
+  --background: #f0fdfa;
+}
+
+body {
+  font-family: Arial;
+  background: var(--background);
+  padding: 20px;
+}
+
+form, #appointment-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+input, select, button {
+  padding: 10px;
+}
+
+button {
+  background: var(--primary);
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+.card {
+  background: white;
+  padding: 15px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+}
+
+.cancelled {
+  opacity: 0.5;
+}
+
+#error {
+  color: red;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>Appointment Booking</h1>
+</header>
+
+<form id="appointment-form">
+  <input id="customer" type="text"
+         placeholder="Customer Name" required>
+
+  <select id="service" required>
+    <option value="">Select Service</option>
+    <option value="Consultation">Consultation</option>
+    <option value="Repair">Repair</option>
+    <option value="Training">Training</option>
+  </select>
+
+  <input id="date" type="date" required>
+
+  <button type="submit">Book Appointment</button>
+</form>
+
+<p id="error"></p>
+<section id="appointment-list"></section>
+<h3 id="active-count"></h3>
+
+<script>
+const form = document.getElementById("appointment-form");
+const list = document.getElementById("appointment-list");
+const error = document.getElementById("error");
+const count = document.getElementById("active-count");
+const dateInput = document.getElementById("date");
+
+// Prevent selecting a past date in the date picker.
+const today = new Date();
+const year = today.getFullYear();
+const month = String(today.getMonth() + 1).padStart(2, "0");
+const day = String(today.getDate()).padStart(2, "0");
+
+dateInput.min = year + "-" + month + "-" + day;
+
+let appointments = JSON.parse(
+  localStorage.getItem("appointments") || "[]"
+);
+
+function saveAppointments() {
+  localStorage.setItem(
+    "appointments",
+    JSON.stringify(appointments)
+  );
+}
+
+function displayAppointments() {
+  list.innerHTML = "";
+
+  appointments.forEach(function(appointment) {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    if (appointment.cancelled) {
+      card.classList.add("cancelled");
+    }
+
+    const name = document.createElement("h3");
+    name.textContent = appointment.customer;
+
+    const service = document.createElement("p");
+    service.textContent = "Service: " + appointment.service;
+
+    const date = document.createElement("p");
+    date.textContent = "Date: " + appointment.date;
+
+    const button = document.createElement("button");
+    button.textContent = appointment.cancelled
+      ? "Cancelled"
+      : "Cancel";
+
+    button.disabled = appointment.cancelled;
+
+    button.addEventListener("click", function() {
+      appointment.cancelled = true;
+      saveAppointments();
+      displayAppointments();
+    });
+
+    card.appendChild(name);
+    card.appendChild(service);
+    card.appendChild(date);
+    card.appendChild(button);
+
+    list.appendChild(card);
+  });
+
+  const active = appointments.filter(function(a) {
+    return !a.cancelled;
+  }).length;
+
+  count.textContent = "Active Appointments: " + active;
+
+  saveAppointments();
+}
+
+form.addEventListener("submit", function(e) {
+  e.preventDefault();
+
+  const customer =
+    document.getElementById("customer").value.trim();
+
+  const service =
+    document.getElementById("service").value;
+
+  const date =
+    document.getElementById("date").value;
+
+  // Compare date strings in YYYY-MM-DD format.
+  const currentDate = new Date();
+  const y = currentDate.getFullYear();
+  const m = String(currentDate.getMonth() + 1).padStart(2, "0");
+  const d = String(currentDate.getDate()).padStart(2, "0");
+  const todayString = y + "-" + m + "-" + d;
+
+  if (
+    customer === "" ||
+    service === "" ||
+    date === "" ||
+    date < todayString
+  ) {
+    error.textContent =
+      "Enter valid information and choose today or a future date!";
+    return;
+  }
+
+  error.textContent = "";
+
+  appointments.push({
+    id: Date.now(),
+    customer: customer,
+    service: service,
+    date: date,
+    cancelled: false
+  });
+
+  saveAppointments();
+  displayAppointments();
+  form.reset();
+
+  // Restore the minimum date after resetting the form.
+  dateInput.min = todayString;
+});
+
+displayAppointments();
+</script>
+
+</body>
+</html>

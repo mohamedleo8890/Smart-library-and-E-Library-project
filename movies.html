@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Movie Watchlist</title>
+
+<style>
+:root {
+  --primary: #7c3aed;
+  --background: #f5f3ff;
+}
+
+body {
+  font-family: Arial;
+  background: var(--background);
+  padding: 20px;
+}
+
+form, #movie-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+input, select, button {
+  padding: 10px;
+}
+
+button {
+  background: var(--primary);
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+.card {
+  background: white;
+  padding: 15px;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+}
+
+#error {
+  color: red;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>My Movie Watchlist</h1>
+</header>
+
+<form id="movie-form">
+  <input id="movie-name" type="text"
+         placeholder="Movie Name" required>
+
+  <select id="genre" required>
+    <option value="">Choose Genre</option>
+    <option value="Action">Action</option>
+    <option value="Comedy">Comedy</option>
+    <option value="Drama">Drama</option>
+  </select>
+
+  <input id="rating" type="number"
+         placeholder="Rating" min="1" max="10"
+         step="0.1" required>
+
+  <button type="submit">Add Movie</button>
+</form>
+
+<input id="search" type="text"
+       placeholder="Search movie...">
+
+<p id="error"></p>
+
+<section id="movie-list"></section>
+
+<p id="count"></p>
+
+<script>
+const form = document.getElementById("movie-form");
+const list = document.getElementById("movie-list");
+const search = document.getElementById("search");
+const error = document.getElementById("error");
+const count = document.getElementById("count");
+
+let movies = JSON.parse(
+  localStorage.getItem("movies") || "[]"
+);
+
+function saveMovies() {
+  localStorage.setItem("movies", JSON.stringify(movies));
+}
+
+function displayMovies() {
+  list.innerHTML = "";
+
+  const keyword = search.value.trim().toLowerCase();
+
+  const filtered = movies.filter(function(movie) {
+    return movie.name.toLowerCase().includes(keyword);
+  });
+
+  filtered.forEach(function(movie) {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const title = document.createElement("h3");
+    title.textContent = movie.name;
+
+    const genre = document.createElement("p");
+    genre.textContent = "Genre: " + movie.genre;
+
+    const rating = document.createElement("p");
+    rating.textContent = "Rating: " + movie.rating + "/10";
+
+    const button = document.createElement("button");
+    button.textContent = "Delete";
+
+    button.addEventListener("click", function() {
+      movies = movies.filter(function(m) {
+        return m.id !== movie.id;
+      });
+
+      saveMovies();
+      displayMovies();
+    });
+
+    card.appendChild(title);
+    card.appendChild(genre);
+    card.appendChild(rating);
+    card.appendChild(button);
+
+    list.appendChild(card);
+  });
+
+  count.textContent =
+    "Total Movies: " + movies.length;
+}
+
+form.addEventListener("submit", function(e) {
+  e.preventDefault();
+
+  const name = document.getElementById("movie-name").value.trim();
+  const genre = document.getElementById("genre").value;
+  const rating = Number(document.getElementById("rating").value);
+
+  if (name === "" || genre === "" ||
+      !Number.isFinite(rating) || rating < 1 || rating > 10) {
+    error.textContent = "Enter valid movie information!";
+    return;
+  }
+
+  error.textContent = "";
+
+  movies.push({
+    id: Date.now(),
+    name: name,
+    genre: genre,
+    rating: rating
+  });
+
+  saveMovies();
+  displayMovies();
+  form.reset();
+});
+
+search.addEventListener("input", displayMovies);
+
+displayMovies();
+</script>
+
+</body>
+</html>
