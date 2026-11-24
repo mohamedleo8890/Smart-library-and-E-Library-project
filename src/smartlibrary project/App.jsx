@@ -2,6 +2,38 @@
 import React, { useState } from "react";
 import "./App.css";
 import Profile from "./Profile";
+//delete
+//delete
+//delete
+//delete
+//delete
+//delete
+//delete
+//delete
+//delete
+//delete
+//delete
+//delete
+//delete
+//delete
+//delete
+//delete
+//delete
+//delete
+//delete
+//delete
+//delete
+//delete
+//delete
+//delete
+//delete
+//delete
+//delete
+//delete
+//delete
+
+
+
 
 export default function App() {
   const [isRegister, setIsRegister] = useState(false);
