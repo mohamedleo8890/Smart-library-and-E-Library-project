@@ -6,13 +6,8 @@ import Profile from "./Profile";
 
 
 
-//delete
-//delete
-//delete
-//delete
-//delete
-//delete
-//delete
+
+
 //delete
 //delete
 //delete
@@ -75,6 +70,8 @@ export default function App() {
 
     setIsRegister(false);
   };
+
+  
   const handleLogin = (e) => {
     e.preventDefault();
 
@@ -95,6 +92,7 @@ export default function App() {
     setMessage("");
   };
 
+  
   const handleLogout = () => {
     setCurrentUser(null);
     setLoginData({
@@ -105,6 +103,7 @@ export default function App() {
     setIsRegister(false);
   };
 
+  
   const handleUpdateProfile = (updatedUser) => {
     localStorage.setItem(
       "smartLibraryUser",
@@ -114,6 +113,7 @@ export default function App() {
     setCurrentUser(updatedUser);
   };
 
+  
   if (currentUser) {
     return (
       <Profile
@@ -163,7 +163,7 @@ export default function App() {
 
           <div className={`flip-page ${isRegister ? "flipped" : ""}`}>
 
-            {/* LOGIN */}
+           
             <div className="page-face front-page">
               <div className="form-content">
 
@@ -219,7 +219,7 @@ export default function App() {
               </div>
             </div>
 
-            {/* REGISTER */}
+           
             <div className="page-face back-page">
               <div className="form-content">
 
