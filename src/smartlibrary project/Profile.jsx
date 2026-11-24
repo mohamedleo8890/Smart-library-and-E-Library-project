@@ -96,7 +96,6 @@ export default function Profile({ user, onLogout, onUpdate }) {
           >
             ✎ Edit Profile
           </button>
-
           <div className="banner-decoration">📖</div>
 
         </section>
@@ -136,7 +135,6 @@ export default function Profile({ user, onLogout, onUpdate }) {
                   value={form.phone || ""}
                   onChange={changeValue}
                 />
-
                 <label>Department</label>
                 <input
                   name="department"
@@ -153,7 +151,6 @@ export default function Profile({ user, onLogout, onUpdate }) {
                 </div>
 
               </form>
-
             ) : (
 
               <>
@@ -181,7 +178,6 @@ export default function Profile({ user, onLogout, onUpdate }) {
                   <strong>Department:</strong>
                   <span>{user.department || "Not added"}</span>
                 </div>
-
                 <button
                   className="edit-information"
                   onClick={() => setEditing(true)}
@@ -208,7 +204,6 @@ export default function Profile({ user, onLogout, onUpdate }) {
                   <p>Books Borrowed</p>
                 </div>
               </div>
-
               <div className="activity-item green">
                 <span>◷</span>
                 <div>
@@ -224,7 +219,6 @@ export default function Profile({ user, onLogout, onUpdate }) {
                   <p>Reservations</p>
                 </div>
               </div>
-
               <div className="activity-item red">
                 <span>♥</span>
                 <div>
@@ -234,7 +228,6 @@ export default function Profile({ user, onLogout, onUpdate }) {
               </div>
 
             </div>
-
           </section>
 
         </div>
