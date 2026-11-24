@@ -97,6 +97,7 @@ export default function App() {
     });
 
     setMessage("");
+    // review handleLogout.
 
     setIsRegister(false);
   };
