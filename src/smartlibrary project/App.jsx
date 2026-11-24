@@ -19,7 +19,6 @@ export default function App() {
     password: ""
   });
 
-  // Register
   const handleRegister = (e) => {
     e.preventDefault();
 
@@ -53,8 +52,6 @@ export default function App() {
 
     setIsRegister(false);
   };
-
-  // Login
   const handleLogin = (e) => {
     e.preventDefault();
 
@@ -75,7 +72,6 @@ export default function App() {
     setMessage("");
   };
 
-  // Logout
   const handleLogout = () => {
     setCurrentUser(null);
     setLoginData({
@@ -86,7 +82,6 @@ export default function App() {
     setIsRegister(false);
   };
 
-  // Update profile
   const handleUpdateProfile = (updatedUser) => {
     localStorage.setItem(
       "smartLibraryUser",
@@ -96,7 +91,6 @@ export default function App() {
     setCurrentUser(updatedUser);
   };
 
-  // Show Profile
   if (currentUser) {
     return (
       <Profile
