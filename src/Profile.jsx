@@ -30,13 +30,10 @@ export default function Profile({ user, onLogout, onUpdate }) {
         </h2>
 
         <nav>
-          <a href="#home">⌂ <span>Home</span></a>
-          <a href="#explore">⌕ <span>Explore Books</span></a>
-          <a href="#reservations">▦ <span>My Reservations</span></a>
-          <a href="#borrowings">▤ <span>My Borrowings</span></a>
-          <a href="#favorites">♥ <span>Favorites</span></a>
-          <a href="#profile" className="active">● <span>Profile</span></a>
-          <a href="#help">? <span>Help</span></a>
+          <a href="#home"> <span>Home</span></a>
+          <a href="#profile" className="active"> <span>Profile</span></a>
+          <a href="#reservations"> <span>My Reservations</span></a>
+          <a href="#borrowings"><span>My Borrowings</span></a>
         </nav>
 
       {/*  <div className="sidebar-footer">
@@ -56,7 +53,6 @@ export default function Profile({ user, onLogout, onUpdate }) {
           />
 
           <div className="top-user">
-            <span>🔔</span>
             <div className="small-avatar">
               {user.name.charAt(0).toUpperCase()}
             </div>
