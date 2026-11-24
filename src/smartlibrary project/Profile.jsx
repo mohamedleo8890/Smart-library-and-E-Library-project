@@ -12,6 +12,7 @@ export default function Profile({ user, onLogout, onUpdate }) {
       [e.target.name]: e.target.value
     });
   };
+  // update form state on input change
 
   const saveProfile = (e) => {
     e.preventDefault();
