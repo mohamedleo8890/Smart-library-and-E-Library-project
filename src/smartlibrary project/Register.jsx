@@ -18,9 +18,7 @@ export default function Register({
         </p>
 
         <form onSubmit={handleRegister}>
-
           <label>Full Name</label>
-
           <input
             type="text"
             name="name"
@@ -29,9 +27,7 @@ export default function Register({
             onChange={handleRegisterChange}
             required
           />
-
           <label>Email Address</label>
-
           <input
             type="email"
             name="email"
@@ -42,7 +38,6 @@ export default function Register({
           />
 
           <label>Password</label>
-
           <input
             type="password"
             name="password"
@@ -55,9 +50,8 @@ export default function Register({
           <button type="submit" className="main-btn">
             Register
           </button>
-
         </form>
-
+        
         <p className="switch-text">
           Already have an account?
         </p>
@@ -69,13 +63,11 @@ export default function Register({
         >
           ← Back to Login
         </button>
-
         {message && (
           <small className="message">
             {message}
           </small>
         )}
-
       </div>
     </div>
   );
