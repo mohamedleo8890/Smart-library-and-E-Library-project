@@ -23,7 +23,6 @@ export default function Profile({ user, onLogout, onUpdate }) {
   return (
     <div className="profile-app">
 
-      {/* SIDEBAR */}
       <aside className="profile-sidebar">
 
         <h2 className="brand">
@@ -47,7 +46,6 @@ export default function Profile({ user, onLogout, onUpdate }) {
 
       </aside>
 
-      {/* MAIN */}
       <main className="profile-main">
 
         <header className="profile-topbar">
@@ -69,7 +67,6 @@ export default function Profile({ user, onLogout, onUpdate }) {
           <p>⌂　› Dashboard　› Profile</p>
         </div>
 
-        {/* USER HEADER */}
         <section className="profile-banner">
 
           <div className="profile-avatar">
@@ -101,10 +98,8 @@ export default function Profile({ user, onLogout, onUpdate }) {
 
         </section>
 
-        {/* INFORMATION AND ACTIVITY */}
         <div className="profile-grid">
 
-          {/* PERSONAL INFORMATION */}
           <section className="profile-card">
 
             <h2> Personal Information</h2>
@@ -191,7 +186,6 @@ export default function Profile({ user, onLogout, onUpdate }) {
 
           </section>
 
-          {/* LIBRARY ACTIVITY */}
           <section className="profile-card">
 
             <h2>▥ Library Activity</h2>
