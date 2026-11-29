@@ -2,7 +2,7 @@ const express = require("express");
 const router = express.Router();
 const users = require("../data/usersStore");
 
-// 1. تسجيل حساب جديد (Register)
+
 router.post("/register", (req, res) => {
   const { name, email, password } = req.body;
 
@@ -34,7 +34,7 @@ router.post("/register", (req, res) => {
   });
 });
 
-// 2. تسجيل الدخول (Login)
+
 router.post("/login", (req, res) => {
   const { email, password } = req.body;
 
@@ -53,7 +53,7 @@ router.post("/login", (req, res) => {
   });
 });
 
-// 3. تحديث بيانات البروفايل (Profile)
+
 router.put("/profile", (req, res) => {
   const { email, name, department, studentId } = req.body;
 
