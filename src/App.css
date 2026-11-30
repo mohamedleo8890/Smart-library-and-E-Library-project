@@ -1,0 +1,375 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+}
+
+.app {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  position: relative;
+  background: linear-gradient(
+    135deg,
+    #071b3a,
+    #123e70,
+    #2475aa
+  );
+}
+
+/* Background */
+
+.background-circle {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.06);
+}
+
+.circle-one {
+  width: 350px;
+  height: 350px;
+  top: -100px;
+  left: -100px;
+}
+
+.circle-two {
+  width: 450px;
+  height: 450px;
+  bottom: -200px;
+  right: -100px;
+}
+
+/* Book */
+
+.book-container {
+  perspective: 1800px;
+  z-index: 2;
+  padding: 20px;
+}
+
+.book {
+  width: 760px;
+  height: 570px;
+  display: flex;
+  position: relative;
+  transform-style: preserve-3d;
+  filter: drop-shadow(0 25px 30px rgba(0,0,0,0.35));
+}
+
+/* Left Page */
+
+.left-page {
+  width: 50%;
+  height: 100%;
+  background: #f4ead7;
+  border-radius: 8px 0 0 8px;
+  padding: 45px 25px;
+  text-align: center;
+  color: #24466a;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-right: 2px solid #d6c5a7;
+}
+
+.library-logo {
+  font-size: 45px;
+  margin-bottom: 15px;
+}
+
+.left-page h2 {
+  font-family: Georgia, serif;
+  font-size: 26px;
+  margin-bottom: 15px;
+}
+
+.left-page p {
+  font-size: 13px;
+  color: #64748b;
+  line-height: 1.7;
+}
+
+.left-decoration {
+  display: flex;
+  gap: 7px;
+  margin: 25px 0;
+}
+
+.left-decoration span {
+  width: 25px;
+  height: 4px;
+  background: #477ba8;
+  border-radius: 10px;
+}
+
+.left-page small {
+  font-size: 10px;
+  color: #8996a5;
+}
+
+/* Right Page Background */
+
+.right-page-background {
+  width: 50%;
+  height: 100%;
+  background: #f4ead7;
+  border-radius: 0 8px 8px 0;
+}
+
+/* Flipping Page */
+
+.flip-page {
+  position: absolute;
+  width: 50%;
+  height: 100%;
+  right: 0;
+  top: 0;
+
+  transform-origin: left center;
+  transform-style: preserve-3d;
+
+  transition: transform 1s cubic-bezier(
+    0.645, 0.045, 0.355, 1
+  );
+
+  z-index: 5;
+}
+
+.flip-page.flipped {
+  transform: rotateY(-180deg);
+}
+
+/* Both Faces */
+
+.page-face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: #fffaf0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  padding: 20px;
+  overflow: hidden;
+}
+
+.front-page {
+  border-radius: 0 8px 8px 0;
+}
+
+.back-page {
+  transform: rotateY(180deg);
+  border-radius: 8px 0 0 8px;
+  background: #fdf7e9;
+}
+
+/* Forms */
+.page-face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: #fffaf0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  padding: 25px;
+  overflow-y: auto;
+}
+
+.form-content {
+  width: 100%;
+  max-width: 290px;
+  padding: 10px 0;
+}
+
+.form-content h1 {
+  font-family: Georgia, serif;
+  font-size: 27px;
+  color: #173d63;
+  margin-bottom: 6px;
+}
+
+.subtitle {
+  font-size: 12px;
+  color: #8996a5;
+  margin-bottom: 14px;
+}
+
+.form-content label {
+  display: block;
+  font-size: 12px;
+  font-weight: bold;
+  color: #34516c;
+  margin-bottom: 5px;
+}
+
+.form-content input,
+.form-content select {
+  width: 100%;
+  height: 36px;
+  border: 1px solid #d8dce2;
+  border-radius: 5px;
+  padding: 0 10px;
+  outline: none;
+  font-size: 11px;
+  margin-bottom: 10px;
+  background: #fff;
+}
+
+.form-content input:focus,
+.form-content select:focus {
+  border-color: #347bb0;
+  box-shadow: 0 0 0 2px rgba(52,123,176,0.1);
+}
+
+.main-btn {
+  width: 100%;
+  padding: 11px;
+  margin-top: 5px;
+  border: none;
+  border-radius: 5px;
+  background: #205b8b;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.main-btn:hover {
+  background: #123e70;
+}
+
+.switch-text {
+  text-align: center;
+  color: #8793a0;
+  font-size: 11px;
+  margin-top: 12px;
+}
+
+.switch-btn {
+  display: block;
+  margin: 7px auto 0;
+  background: none;
+  border: none;
+  color: #205b8b;
+  font-weight: bold;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.message {
+  display: block;
+  text-align: center;
+  margin-top: 8px;
+  color: #26734d;
+  font-size: 11px;
+}
+
+/* Responsive */
+@media (max-width: 800px) {
+  .book-container {
+    width: 100%;
+    padding: 15px;
+  }
+
+  .book {
+    width: 95vw;
+    height: 570px;
+  }
+
+  .left-page {
+    padding: 15px 8px;
+  }
+
+  .left-page h2 {
+    font-size: 18px;
+  }
+
+  .left-page p {
+    font-size: 10px;
+  }
+
+  .library-logo {
+    font-size: 30px;
+  }
+
+  .form-content {
+    max-width: 100%;
+  }
+
+  .form-content h1 {
+    font-size: 20px;
+  }
+
+  .page-face {
+    padding: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .book {
+    height: 550px;
+  }
+
+  .left-page {
+    padding: 10px 5px;
+  }
+
+  .left-page h2 {
+    font-size: 14px;
+  }
+
+  .left-page p {
+    font-size: 9px;
+  }
+
+  .form-content h1 {
+    font-size: 17px;
+  }
+
+  .form-content label {
+    font-size: 10px;
+  }
+}
+
+  .page-face {
+    padding: 12px;
+  }
+
+  .form-content input {
+    height: 32px;
+    font-size: 9px;
+  }
+
+    .form-content select {
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 15px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  outline: none;
+  background: white;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.form-content select:focus {
+  border-color: #2563eb;
+}
