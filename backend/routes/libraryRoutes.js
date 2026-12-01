@@ -3,6 +3,7 @@ const Book = require("../models/Book");
 const Favorite = require("../models/Favorite");
 const Reservation = require("../models/Reservation");
 const Borrowing = require("../models/Borrowing");
+const User = require("../models/User");
 const { protect, librarianOnly } = require("../middleware/auth");
 const router = express.Router();
 router.use(protect);
@@ -195,10 +196,17 @@ router.post("/reservations/:id/approve", librarianOnly, async (req, res) => {
       return res
         .status(409)
         .json({ message: "This book is already borrowed." });
-    const borrowing = await Borrowing.create({
-      book: reservation.book,
-      user: reservation.user,
-    });
+const [book, user] = await Promise.all([
+  Book.findById(reservation.book),
+  User.findById(reservation.user)
+]);
+
+const borrowing = await Borrowing.create({
+  book: reservation.book,
+  user: reservation.user,
+  bookTitle: book.title,
+  userName: user.name
+});
     reservation.status = "Approved";
     await reservation.save();
     await borrowing.populate("book", "title author");
