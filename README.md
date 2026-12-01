@@ -1,70 +1,108 @@
-# Getting Started with Create React App
+# Smart Library — MongoDB + Mongoose setup
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+The React app now uses the Express API instead of saving books, favorites, reservations, and borrowings in `localStorage`. The backend stores data in MongoDB. Only the login token and current user display session are kept in browser storage.
 
-## Available Scripts
+## 1. Requirements
 
-In the project directory, you can run:
+- Node.js (LTS) and npm
+- MongoDB Community Server running locally, OR a MongoDB Atlas connection string
 
-### `npm start`
+## 2. Configure MongoDB
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+### Local MongoDB
+Install and start MongoDB Community Server. The default connection string in the example is:
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+`mongodb://127.0.0.1:27017/smart_library`
 
-### `npm test`
+### MongoDB Atlas
+Create a free cluster, create a database user, allow your computer's IP in Network Access, and copy the Node.js connection string. Replace the local URI in `backend/.env` with that Atlas URI. Do not share your database password or commit `.env`.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## 3. Start the backend
 
-### `npm run build`
+Open a terminal in the project folder:
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+```bash
+cd backend
+npm install
+```
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+Create a file named `.env` inside `backend` by copying `.env.example`. Set a long random value for `JWT_SECRET`. Example:
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+```env
+PORT=5000
+MONGO_URI=mongodb://127.0.0.1:27017/smart_library
+JWT_SECRET=put_a_long_random_secret_here
+CLIENT_ORIGIN=http://localhost:3000
+```
 
-### `npm run eject`
+Then run:
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+```bash
+npm run seed
+npm run dev
+```
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+The seed command inserts the six sample books without duplicating them. Backend should say `Connected to MongoDB` and `Server running at http://localhost:5000`.
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+## 4. Start the React frontend
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+Open a SECOND terminal in the project root (the folder containing the main `package.json`):
 
-## Learn More
+```bash
+npm install
+npm start
+```
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+Open `http://localhost:3000`. The frontend calls `http://localhost:5000/api` by default. If your API runs elsewhere, create a `.env` in the project root with `REACT_APP_API_URL=http://localhost:5000/api`, then restart React.
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+## 5. Test the app
 
-### Code Splitting
+1. Register a Student account with a valid email and password of at least 6 characters.
+2. Log in using that account. Explore Books should show the six seeded books.
+3. Add a favorite, reserve a book, then check Favorites and Reservations.
+4. Log out and create a separate Librarian account. Log in as librarian; librarian views can see all reservations and borrowings.
+5. From Reservations, approve a pending reservation. Check Borrowings, then mark it returned.
+6. Edit profile information and refresh the page to confirm it remains saved.
+7. Stop and restart the backend, then log in again. The records should still be present because they are stored in MongoDB.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+For a quick backend check, open `http://localhost:5000/` and expect:
 
-### Analyzing the Bundle Size
+```json
+{"message":"Smart Library API is running."}
+```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+## 6. Collections created by Mongoose
 
-### Making a Progressive Web App
+- `users`: account, role, profile fields, bcrypt-hashed password
+- `books`: title, author, category, description, availability
+- `favorites`: references to a user and a book
+- `reservations`: references to a user and a book, reservation date and status
+- `borrowings`: references to a user and a book, borrow/return dates and status
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+Mongoose creates these collections when the first documents are saved. References use MongoDB ObjectIds. Passwords are hashed with bcrypt and are never returned by the API. Login returns a JWT used by protected API routes.
 
-### Advanced Configuration
+## 7. API routes
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+All routes are prefixed with `/api`.
 
-### Deployment
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/auth/register` | Register account |
+| POST | `/auth/login` | Login and receive JWT |
+| GET | `/auth/me` | Get current account (JWT required) |
+| PUT | `/auth/profile` | Update profile (JWT required) |
+| GET | `/library/data` | Load books and current user's data (JWT required) |
+| POST | `/library/books` | Add book (librarian) |
+| PUT | `/library/books/:id` | Edit book (librarian) |
+| DELETE | `/library/books/:id` | Delete book (librarian; no active loan/pending reservation) |
+| POST | `/library/favorites/:bookId` | Toggle favorite (JWT required) |
+| POST | `/library/reservations/:bookId` | Reserve book (JWT required) |
+| DELETE | `/library/reservations/:id` | Cancel pending reservation (JWT required) |
+| POST | `/library/reservations/:id/approve` | Approve and create borrowing (librarian) |
+| PATCH | `/library/borrowings/:id/return` | Mark borrowing returned (librarian) |
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+## Important notes
 
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+- This project currently allows a person to choose `Librarian` during public registration because that is how the supplied frontend works. That is acceptable for a classroom demo, but **not secure for a real library**. A production system should create librarian accounts only through an administrator or invitation process.
+- Existing records saved in the old browser `localStorage` are not automatically imported into MongoDB. The sample book catalogue is seeded; register accounts again and recreate test favorites/reservations/borrowings.
+- The original frontend has no librarian book-management screen. The backend book create/update/delete endpoints are ready, but those operations currently require an API client such as Postman until a management page is added.
