@@ -1,0 +1,236 @@
+const express = require("express");
+const Book = require("../models/Book");
+const Favorite = require("../models/Favorite");
+const Reservation = require("../models/Reservation");
+const Borrowing = require("../models/Borrowing");
+const { protect, librarianOnly } = require("../middleware/auth");
+const router = express.Router();
+router.use(protect);
+// Librarian book management (Create, Read, Update, Delete).
+router.post("/books", librarianOnly, async (req, res) => {
+  try {
+    const { title, author, category, description = "" } = req.body;
+    if (!title || !author || !category)
+      return res
+        .status(400)
+        .json({ message: "Title, author and category are required." });
+    const book = await Book.create({ title, author, category, description });
+    res.status(201).json({ message: "Book added.", book: book.toJSON() });
+  } catch (error) {
+    res
+      .status(400)
+      .json({ message: "Could not add book.", error: error.message });
+  }
+});
+router.put("/books/:id", librarianOnly, async (req, res) => {
+  try {
+    const allowed = {};
+    ["title", "author", "category", "description", "available"].forEach(
+      (key) => {
+        if (req.body[key] !== undefined) allowed[key] = req.body[key];
+      },
+    );
+    const book = await Book.findByIdAndUpdate(req.params.id, allowed, {
+      new: true,
+      runValidators: true,
+    });
+    if (!book) return res.status(404).json({ message: "Book not found." });
+    res.json({ message: "Book updated.", book: book.toJSON() });
+  } catch (error) {
+    res
+      .status(400)
+      .json({ message: "Could not update book.", error: error.message });
+  }
+});
+router.delete("/books/:id", librarianOnly, async (req, res) => {
+  try {
+    const book = await Book.findById(req.params.id);
+    if (!book) return res.status(404).json({ message: "Book not found." });
+    const [reserved, borrowed] = await Promise.all([
+      Reservation.exists({ book: book._id, status: "Pending" }),
+      Borrowing.exists({ book: book._id, status: "Borrowed" }),
+    ]);
+    if (reserved || borrowed)
+      return res
+        .status(409)
+        .json({
+          message:
+            "Cannot delete a book with a pending reservation or active borrowing.",
+        });
+    await Promise.all([
+      Favorite.deleteMany({ book: book._id }),
+      Reservation.deleteMany({ book: book._id }),
+      Borrowing.deleteMany({ book: book._id }),
+      book.deleteOne(),
+    ]);
+    res.json({ message: "Book deleted." });
+  } catch (error) {
+    res
+      .status(400)
+      .json({ message: "Could not delete book.", error: error.message });
+  }
+});
+
+router.get("/data", async (req, res) => {
+  try {
+    const [books, favorites, reservations, borrowings] = await Promise.all([
+      Book.find().sort({ title: 1 }),
+      Favorite.find({ user: req.user._id }),
+      Reservation.find(
+        req.user.role === "librarian" ? {} : { user: req.user._id },
+      )
+        .populate("book", "title author")
+        .populate("user", "name email")
+        .sort({ createdAt: -1 }),
+      Borrowing.find(
+        req.user.role === "librarian" ? {} : { user: req.user._id },
+      )
+        .populate("book", "title author")
+        .populate("user", "name email")
+        .sort({ createdAt: -1 }),
+    ]);
+    res.json({
+      books: books.map((x) => x.toJSON()),
+      favorites: favorites.map((x) => x.toJSON()),
+      reservations: reservations.map((x) => x.toJSON()),
+      borrowings: borrowings.map((x) => x.toJSON()),
+    });
+  } catch (error) {
+    res
+      .status(500)
+      .json({ message: "Could not load library data.", error: error.message });
+  }
+});
+router.post("/favorites/:bookId", async (req, res) => {
+  try {
+    const book = await Book.findById(req.params.bookId);
+    if (!book) return res.status(404).json({ message: "Book not found." });
+    const old = await Favorite.findOne({ user: req.user._id, book: book._id });
+    if (old) {
+      await old.deleteOne();
+      return res.json({ message: "Removed from favorites." });
+    }
+    const favorite = await Favorite.create({
+      user: req.user._id,
+      book: book._id,
+    });
+    res
+      .status(201)
+      .json({ message: "Added to favorites.", favorite: favorite.toJSON() });
+  } catch (error) {
+    res
+      .status(500)
+      .json({ message: "Could not update favorites.", error: error.message });
+  }
+});
+router.post("/reservations/:bookId", async (req, res) => {
+  try {
+    const book = await Book.findById(req.params.bookId);
+    if (!book) return res.status(404).json({ message: "Book not found." });
+    const [pending, active] = await Promise.all([
+      Reservation.findOne({
+        user: req.user._id,
+        book: book._id,
+        status: "Pending",
+      }),
+      Borrowing.findOne({
+        user: req.user._id,
+        book: book._id,
+        status: "Borrowed",
+      }),
+    ]);
+    if (pending || active)
+      return res
+        .status(409)
+        .json({ message: "You already have this book reserved or borrowed." });
+    const item = await Reservation.create({
+      user: req.user._id,
+      book: book._id,
+    });
+    await item.populate("book", "title author");
+    await item.populate("user", "name email");
+    res
+      .status(201)
+      .json({
+        message: "Book reserved successfully!",
+        reservation: item.toJSON(),
+      });
+  } catch (error) {
+    res
+      .status(500)
+      .json({ message: "Could not reserve book.", error: error.message });
+  }
+});
+router.delete("/reservations/:id", async (req, res) => {
+  try {
+    const filter = { _id: req.params.id, status: "Pending" };
+    if (req.user.role !== "librarian") filter.user = req.user._id;
+    const item = await Reservation.findOneAndDelete(filter);
+    if (!item)
+      return res
+        .status(404)
+        .json({ message: "Pending reservation not found." });
+    res.json({ message: "Reservation cancelled." });
+  } catch (error) {
+    res
+      .status(400)
+      .json({ message: "Could not cancel reservation.", error: error.message });
+  }
+});
+router.post("/reservations/:id/approve", librarianOnly, async (req, res) => {
+  try {
+    const reservation = await Reservation.findOne({
+      _id: req.params.id,
+      status: "Pending",
+    });
+    if (!reservation)
+      return res
+        .status(404)
+        .json({ message: "Pending reservation not found." });
+    const active = await Borrowing.findOne({
+      book: reservation.book,
+      status: "Borrowed",
+    });
+    if (active)
+      return res
+        .status(409)
+        .json({ message: "This book is already borrowed." });
+    const borrowing = await Borrowing.create({
+      book: reservation.book,
+      user: reservation.user,
+    });
+    reservation.status = "Approved";
+    await reservation.save();
+    await borrowing.populate("book", "title author");
+    await borrowing.populate("user", "name email");
+    res.json({ message: "Borrowing approved.", borrowing: borrowing.toJSON() });
+  } catch (error) {
+    res
+      .status(400)
+      .json({
+        message: "Could not approve reservation.",
+        error: error.message,
+      });
+  }
+});
+router.patch("/borrowings/:id/return", librarianOnly, async (req, res) => {
+  try {
+    const item = await Borrowing.findOne({
+      _id: req.params.id,
+      status: "Borrowed",
+    });
+    if (!item)
+      return res.status(404).json({ message: "Active borrowing not found." });
+    item.status = "Returned";
+    item.returnDate = new Date().toLocaleDateString();
+    await item.save();
+    await item.populate("book", "title author");
+    await item.populate("user", "name email");
+    res.json({ message: "Book marked as returned.", borrowing: item.toJSON() });
+  } catch (error) {
+    res
+      .status(400)
+      .json({ message: "Could not return book.", error: error.message });
+  }
+});
+module.exports = router;

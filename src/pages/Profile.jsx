@@ -35,13 +35,7 @@ export default function Profile({
       <main className="profile-main">
 
         <header className="profile-topbar">
-          <input
-            type="search"
-            placeholder="⌕   Search for books..."
-          />
-
           <div className="top-user">
-            <span>🔔</span>
             <div className="small-avatar">
               {user.name.charAt(0).toUpperCase()}
             </div>

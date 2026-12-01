@@ -16,9 +16,10 @@ function PageLayout({ title, subtitle, user, onLogout, children }) {
             <h1>{title}</h1>
             <p>{subtitle}</p>
           </div>
-
-          <div className="library-user">
-            👤 {user?.name}
+          <div className="top-user">
+            <div className="small-avatar">
+              {user.name.charAt(0).toUpperCase()}
+            </div>
           </div>
         </header>
 

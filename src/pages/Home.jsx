@@ -48,12 +48,14 @@ export default function Home({ user, onLogout }) {
 
         <header className="home-header">
           <div>
-            <h1>Welcome to Smart Library 📚</h1>
+            <h1>Welcome to Smart Library </h1>
             <p>Your knowledge journey starts here.</p>
           </div>
 
-          <div className="home-user">
-            <span>👤 {user?.name || "User"}</span>
+          <div className="top-user">
+            <div className="small-avatar">
+              {user.name.charAt(0).toUpperCase()}
+            </div>
           </div>
         </header>
 
