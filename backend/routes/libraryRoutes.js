@@ -10,12 +10,15 @@ router.use(protect);
 // Librarian book management (Create, Read, Update, Delete).
 router.post("/books", librarianOnly, async (req, res) => {
   try {
-    const { title, author, category, description = "" } = req.body;
+    const { title, author, category, description = "", imageUrl = "" } = req.body;
     if (!title || !author || !category)
       return res
         .status(400)
         .json({ message: "Title, author and category are required." });
-    const book = await Book.create({ title, author, category, description });
+    if (imageUrl && !/^data:image\/(png|jpe?g|webp|gif);base64,/i.test(imageUrl) && !/^https?:\/\//i.test(imageUrl))
+      return res.status(400).json({ message: "Please provide a valid image URL or image file." });
+    if (imageUrl.length > 8 * 1024 * 1024) return res.status(413).json({ message: "Image is too large. Please choose a smaller image." });
+    const book = await Book.create({ title, author, category, description, imageUrl, createdBy: req.user._id });
     res.status(201).json({ message: "Book added.", book: book.toJSON() });
   } catch (error) {
     res
@@ -26,12 +29,15 @@ router.post("/books", librarianOnly, async (req, res) => {
 router.put("/books/:id", librarianOnly, async (req, res) => {
   try {
     const allowed = {};
-    ["title", "author", "category", "description", "available"].forEach(
+    ["title", "author", "category", "description", "available", "imageUrl"].forEach(
       (key) => {
         if (req.body[key] !== undefined) allowed[key] = req.body[key];
       },
     );
-    const book = await Book.findByIdAndUpdate(req.params.id, allowed, {
+    if (allowed.imageUrl && !/^data:image\/(png|jpe?g|webp|gif);base64,/i.test(allowed.imageUrl) && !/^https?:\/\//i.test(allowed.imageUrl))
+      return res.status(400).json({ message: "Please provide a valid image URL or image file." });
+    if (allowed.imageUrl && allowed.imageUrl.length > 8 * 1024 * 1024) return res.status(413).json({ message: "Image is too large. Please choose a smaller image." });
+    const book = await Book.findOneAndUpdate({ _id: req.params.id, createdBy: req.user._id }, allowed, {
       new: true,
       runValidators: true,
     });
@@ -45,7 +51,7 @@ router.put("/books/:id", librarianOnly, async (req, res) => {
 });
 router.delete("/books/:id", librarianOnly, async (req, res) => {
   try {
-    const book = await Book.findById(req.params.id);
+    const book = await Book.findOne({ _id: req.params.id, createdBy: req.user._id });
     if (!book) return res.status(404).json({ message: "Book not found." });
     const [reserved, borrowed] = await Promise.all([
       Reservation.exists({ book: book._id, status: "Pending" }),
@@ -90,8 +96,10 @@ router.get("/data", async (req, res) => {
         .populate("user", "name email")
         .sort({ createdAt: -1 }),
     ]);
+    const myBooks = req.user.role === "librarian" ? await Book.find({ createdBy: req.user._id }).sort({ createdAt: -1 }) : [];
     res.json({
       books: books.map((x) => x.toJSON()),
+      myBooks: myBooks.map((x) => x.toJSON()),
       favorites: favorites.map((x) => x.toJSON()),
       reservations: reservations.map((x) => x.toJSON()),
       borrowings: borrowings.map((x) => x.toJSON()),

@@ -23,10 +23,6 @@ export default function Sidebar({ onLogout }) {
           ⌂ <span>Home</span>
         </NavLink>
 
-        <NavLink to="/explore">
-          ⌕ <span>Explore Books</span>
-        </NavLink>
-
         <NavLink to="/reservations">
           ▦ <span>My Reservations</span>
         </NavLink>

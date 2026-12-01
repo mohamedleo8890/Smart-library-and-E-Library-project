@@ -101,6 +101,44 @@ function App() {
     } catch (error) { alert(error.message); throw error; }
   };
 
+
+  const handleAddBook = async bookData => {
+    try {
+      await apiRequest("/library/books", {
+        method: "POST",
+        body: JSON.stringify(bookData)
+      });
+      await loadLibraryData();
+    } catch (error) {
+      alert(error.message);
+      throw error;
+    }
+  };
+
+  const handleSaveBook = async updatedBook => {
+    try {
+      await apiRequest(`/library/books/${updatedBook.id}`, {
+        method: "PUT",
+        body: JSON.stringify({
+          title: updatedBook.title,
+          author: updatedBook.author,
+          category: updatedBook.category,
+          description: updatedBook.description || "",
+          imageUrl: updatedBook.imageUrl || ""
+        })
+      });
+      await loadLibraryData();
+    } catch (error) { alert(error.message); throw error; }
+  };
+
+  const handleDeleteBook = async bookId => {
+    if (!window.confirm("Are you sure you want to delete this book?")) return;
+    try {
+      await apiRequest(`/library/books/${bookId}`, { method: "DELETE" });
+      await loadLibraryData();
+    } catch (error) { alert(error.message); }
+  };
+
   const toggleFavorite = async bookId => {
     try { await apiRequest(`/library/favorites/${bookId}`, { method: "POST" }); await loadLibraryData(); }
     catch (error) { alert(error.message); }
@@ -127,9 +165,17 @@ function App() {
     catch (error) { alert(error.message); }
   };
 
+  const currentUserId = currentUser?._id || currentUser?.id;
+  const myBooks = books.filter(book => {
+    const ownerId = book.createdBy?._id || book.createdBy?.id || book.createdBy;
+    return currentUserId && ownerId && String(ownerId) === String(currentUserId);
+  });
+
   const sharedProps = {
-    user: currentUser, books, favorites, reservations, borrowings,
-    toggleFavorite, addReservation, cancelReservation, borrowBook, returnBook, onLogout: handleLogout
+    user: currentUser, books, favorites, reservations, borrowings, myBooks,
+    toggleFavorite, addReservation, cancelReservation, borrowBook, returnBook,
+    onSaveBook: handleSaveBook, onDeleteBook: handleDeleteBook, onAddBook: handleAddBook,
+    onLogout: handleLogout
   };
 
   return (

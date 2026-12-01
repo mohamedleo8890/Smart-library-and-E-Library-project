@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import Sidebar from "../components/Sidebar";
+import { BookEditor } from "./LibraryPages";
 import "./Profile.css";
 export default function Profile({
   user,
@@ -7,9 +8,13 @@ export default function Profile({
   onUpdate,
   favorites = [],
   reservations = [],
-  borrowings = []
+  borrowings = [],
+  myBooks = [],
+  onSaveBook,
+  onDeleteBook
 }) {
   const [editing, setEditing] = useState(false);
+  const [editingBook, setEditingBook] = useState(null);
   const [form, setForm] = useState({ ...user });
 
   const changeValue = (e) => {
@@ -226,6 +231,36 @@ export default function Profile({
           </section>
 
         </div>
+
+        {user.role === "librarian" && <section className="profile-card manage-books-section">
+          <h2>Manage Added Books</h2>
+          <p className="manage-books-subtitle">Edit or delete books that you added.</p>
+          {myBooks.length === 0 ? <p className="empty-message">You haven't added any books yet.</p> : <div className="managed-books-grid">
+            {myBooks.map(book => <article className="library-book-card managed-book-card" key={book.id}>
+              <div className="library-book-cover">
+                {(book.imageUrl || book.coverImage || book.image) ? (
+                  <img src={book.imageUrl || book.coverImage || book.image} alt={`${book.title} cover`} />
+                ) : (
+                  <span>No Cover Image</span>
+                )}
+              </div>
+              <div className="library-book-info managed-book-details">
+                <span className="library-category">{book.category}</span>
+                <h3>{book.title}</h3>
+                <p>By {book.author}</p>
+                {book.description && <p className="book-description">{book.description}</p>}
+                {editingBook === book.id ? (
+                  <BookEditor initialBook={book} onSave={onSaveBook} onCancel={() => setEditingBook(null)} />
+                ) : (
+                  <div className="book-actions managed-book-actions">
+                    <button className="managed-edit-button" onClick={() => setEditingBook(book.id)}>Edit</button>
+                    <button className="managed-delete-button" onClick={() => onDeleteBook(book.id)}>Delete</button>
+                  </div>
+                )}
+              </div>
+            </article>)}
+          </div>}
+        </section>}
 
         <button className="profile-logout" onClick={onLogout}>
           ↪ Logout

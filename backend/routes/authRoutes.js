@@ -21,8 +21,9 @@ router.post("/register", async (req, res) => {
       return res
         .status(400)
         .json({ message: "Password must be at least 6 characters." });
-    if (!["student", "librarian"].includes(role))
-      return res.status(400).json({ message: "Invalid account type." });
+    // Never allow public self-registration to grant librarian privileges.
+    if (role === "librarian")
+      return res.status(403).json({ message: "Librarian accounts must be created by the system administrator." });
     if (await User.findOne({ email: email.toLowerCase() }))
       return res
         .status(409)
@@ -32,12 +33,9 @@ router.post("/register", async (req, res) => {
       name,
       email,
       password: hashedPassword,
-      role,
-      department:
-        role === "student"
-          ? department || "Not assigned"
-          : "Library Administration",
-      studentId: role === "student" ? "Not assigned" : "N/A",
+      role: "student",
+      department: department || "Not assigned",
+      studentId: "Not assigned",
     });
     res
       .status(201)

@@ -79,12 +79,41 @@
 }
 
 .library-book-cover {
-  height: 160px;
-  background: #dbeafe;
+  height: 180px;
+  background: #e7f0ff;
   display: flex;
   justify-content: center;
   align-items: center;
-  font-size: 65px;
+  overflow: hidden;
+  color: #2149b9;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.library-book-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.embedded-explore {
+  margin-top: 32px;
+}
+
+.embedded-explore-heading {
+  margin-bottom: 20px;
+}
+
+.embedded-explore-heading h2 {
+  color: #172554;
+  font-size: 25px;
+  margin: 0 0 7px;
+}
+
+.embedded-explore-heading p {
+  color: #64748b;
+  margin: 0;
 }
 
 .library-book-info {
@@ -242,5 +271,96 @@
   .library-list-card {
     align-items: flex-start;
     flex-direction: column;
+  }
+}
+
+/* Librarian-only Add Book form shown in the Home Explore Books section */
+.home-librarian-add {
+  margin: 0 0 22px;
+}
+
+.add-book-toggle {
+  border: 0;
+  border-radius: 9px;
+  padding: 12px 20px;
+  background: #1d4ed8;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.home-add-book-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 20px;
+  background: #fff;
+  border: 1px solid #dbe3ef;
+  border-radius: 14px;
+  box-shadow: 0 3px 12px rgba(0,0,0,.04);
+}
+
+.home-add-book-form h3,
+.home-add-book-form textarea,
+.home-cover-upload,
+.home-add-book-actions {
+  grid-column: 1 / -1;
+}
+
+.home-add-book-form h3 {
+  margin: 0 0 4px;
+  color: #172554;
+}
+
+.home-add-book-form input,
+.home-add-book-form textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #dbe3ef;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.home-cover-upload {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #475569;
+  font-size: 14px;
+}
+
+.home-cover-upload input {
+  padding: 8px;
+}
+
+.home-add-book-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.home-add-book-actions button {
+  border: 0;
+  border-radius: 8px;
+  padding: 11px 17px;
+  background: #1d4ed8;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.home-add-book-actions button:last-child {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.home-add-book-actions button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+@media (max-width: 650px) {
+  .home-add-book-form {
+    grid-template-columns: 1fr;
   }
 }

@@ -8,7 +8,7 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 if (!process.env.MONGO_URI || !process.env.JWT_SECRET) { console.error("Missing MONGO_URI or JWT_SECRET. Create backend/.env first."); process.exit(1); }
 app.use(cors({ origin: process.env.CLIENT_ORIGIN || "http://localhost:3000" }));
-app.use(express.json());
+app.use(express.json({ limit: "10mb" }));
 app.get("/", (_req, res) => res.json({ message: "Smart Library API is running." }));
 app.use("/api/auth", authRoutes);
 app.use("/api/library", libraryRoutes);

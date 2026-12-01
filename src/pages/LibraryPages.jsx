@@ -35,33 +35,183 @@ function PageLayout({ title, subtitle, user, onLogout, children }) {
 
 export function ExploreBooks({
   user,
-  books,
-  favorites,
+  books = [],
+  favorites = [],
   toggleFavorite,
   addReservation,
-  onLogout
+  onAddBook,
+  onLogout,
+  embedded = false
 }) {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
-
-  const categories = [
-    "All",
-    ...new Set(books.map(book => book.category))
+  const [showAddForm, setShowAddForm] = useState(false);
+  const BOOK_CATEGORIES = [
+    "Fiction",
+    "Science",
+    "Technology",
+    "History",
+    "Biography",
+    "Education",
+    "Computer Science",
+    "Mathematics",
+    "Business",
+    "Literature",
+    "Programming",
+    "Other"
   ];
 
+  const [newBook, setNewBook] = useState({
+    title: "", author: "", category: "Technology", description: "", imageUrl: ""
+  });
+  const [savingBook, setSavingBook] = useState(false);
+
+  const categories = ["All", ...BOOK_CATEGORIES];
+
   const filteredBooks = books.filter(book => {
-    const matchesSearch =
-      book.title.toLowerCase().includes(search.toLowerCase()) ||
-      book.author.toLowerCase().includes(search.toLowerCase());
-
-    const matchesCategory =
-      category === "All" || book.category === category;
-
+    const title = (book.title || "").toLowerCase();
+    const author = (book.author || "").toLowerCase();
+    const query = search.toLowerCase();
+    const matchesSearch = title.includes(query) || author.includes(query);
+    const matchesCategory = category === "All" || book.category === category;
     return matchesSearch && matchesCategory;
   });
 
-  const isFavorite = (bookId) =>
+  const isFavorite = bookId =>
     favorites.some(item => item.bookId === bookId);
+
+  const content = (
+    <>
+      {embedded && (
+        <div className="embedded-explore-heading">
+          <h2>Explore Books</h2>
+          <p>Discover your next favorite book.</p>
+        </div>
+      )}
+
+      {user?.role === "librarian" && (
+        <div className="home-librarian-add">
+          {!showAddForm ? (
+            <button className="add-book-toggle" onClick={() => setShowAddForm(true)}>
+              + Add Book
+            </button>
+          ) : (
+            <form className="home-add-book-form" onSubmit={async event => {
+              event.preventDefault();
+              if (typeof onAddBook !== "function") {
+                alert("Add Book is not connected. Please check App.jsx.");
+                return;
+              }
+              try {
+                setSavingBook(true);
+                await onAddBook(newBook);
+                setNewBook({ title: "", author: "", category: "Technology", description: "", imageUrl: "" });
+                setShowAddForm(false);
+              } finally {
+                setSavingBook(false);
+              }
+            }}>
+              <h3>Add New Book</h3>
+              <input placeholder="Book title" value={newBook.title} onChange={e => setNewBook({ ...newBook, title: e.target.value })} required />
+              <input placeholder="Author" value={newBook.author} onChange={e => setNewBook({ ...newBook, author: e.target.value })} required />
+              <select
+                aria-label="Book category"
+                value={newBook.category}
+                onChange={e => setNewBook({ ...newBook, category: e.target.value })}
+                required
+              >
+                {BOOK_CATEGORIES.map(item => <option key={item} value={item}>{item}</option>)}
+              </select>
+              <input placeholder="Book cover image URL (optional)" value={newBook.imageUrl} onChange={e => setNewBook({ ...newBook, imageUrl: e.target.value })} />
+              <label className="home-cover-upload">
+                Or upload a cover image
+                <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={event => {
+                  const file = event.target.files?.[0];
+                  if (!file) return;
+                  if (file.size > 5 * 1024 * 1024) {
+                    alert("Please choose an image smaller than 5 MB.");
+                    event.target.value = "";
+                    return;
+                  }
+                  const reader = new FileReader();
+                  reader.onload = () => setNewBook(current => ({ ...current, imageUrl: String(reader.result || "") }));
+                  reader.readAsDataURL(file);
+                }} />
+              </label>
+              <textarea placeholder="Description" rows="3" value={newBook.description} onChange={e => setNewBook({ ...newBook, description: e.target.value })} />
+              <div className="home-add-book-actions">
+                <button type="submit" disabled={savingBook}>{savingBook ? "Saving..." : "Save Book"}</button>
+                <button type="button" onClick={() => setShowAddForm(false)}>Cancel</button>
+              </div>
+            </form>
+          )}
+        </div>
+      )}
+
+      <div className="library-controls">
+        <input
+          type="search"
+          placeholder="Search by title or author..."
+          value={search}
+          onChange={e => setSearch(e.target.value)}
+        />
+
+        <select value={category} onChange={e => setCategory(e.target.value)}>
+          {categories.map(item => (
+            <option key={item} value={item}>{item}</option>
+          ))}
+        </select>
+      </div>
+
+      <div className="library-book-grid">
+        {filteredBooks.map(book => {
+          const cover = book.imageUrl || book.coverImage || book.image || "";
+
+          return (
+            <div className="library-book-card" key={book.id}>
+              <div className="library-book-cover">
+                {cover ? (
+                  <img src={cover} alt={`${book.title} cover`} />
+                ) : (
+                  <span>No Cover Image</span>
+                )}
+              </div>
+
+              <div className="library-book-info">
+                <span className="library-category">{book.category}</span>
+                <h3>{book.title}</h3>
+                <p>By {book.author}</p>
+                <p className="book-description">{book.description}</p>
+
+                <div className="book-actions">
+                  <button
+                    className="favorite-button"
+                    onClick={() => toggleFavorite(book.id)}
+                  >
+                    {isFavorite(book.id) ? "♥ Saved" : "♡ Favorite"}
+                  </button>
+                  <button
+                    className="reserve-button"
+                    onClick={() => addReservation(book)}
+                  >
+                    Reserve
+                  </button>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+
+        {filteredBooks.length === 0 && (
+          <p className="empty-message">No books found.</p>
+        )}
+      </div>
+    </>
+  );
+
+  if (embedded) {
+    return <section className="embedded-explore">{content}</section>;
+  }
 
   return (
     <PageLayout
@@ -70,88 +220,68 @@ export function ExploreBooks({
       user={user}
       onLogout={onLogout}
     >
-
-      <div className="library-controls">
-
-        <input
-          type="search"
-          placeholder="Search by title or author..."
-          value={search}
-          onChange={e => setSearch(e.target.value)}
-        />
-
-        <select
-          value={category}
-          onChange={e => setCategory(e.target.value)}
-        >
-          {categories.map(item => (
-            <option key={item} value={item}>
-              {item}
-            </option>
-          ))}
-        </select>
-
-      </div>
-
-
-      <div className="library-book-grid">
-
-        {filteredBooks.map(book => (
-
-          <div className="library-book-card" key={book.id}>
-
-            <div className="library-book-cover">
-              📖
-            </div>
-
-            <div className="library-book-info">
-
-              <span className="library-category">
-                {book.category}
-              </span>
-
-              <h3>{book.title}</h3>
-
-              <p>By {book.author}</p>
-
-              <p className="book-description">
-                {book.description}
-              </p>
-
-              <div className="book-actions">
-
-                <button
-                  className="favorite-button"
-                  onClick={() => toggleFavorite(book.id)}
-                >
-                  {isFavorite(book.id) ? "♥ Saved" : "♡ Favorite"}
-                </button>
-
-                <button
-                  className="reserve-button"
-                  onClick={() => addReservation(book)}
-                >
-                  Reserve
-                </button>
-
-              </div>
-
-            </div>
-
-          </div>
-
-        ))}
-
-        {filteredBooks.length === 0 && (
-          <p className="empty-message">No books found.</p>
-        )}
-
-      </div>
-
+      {content}
     </PageLayout>
   );
 }
 
+
+// Reusable editor for librarians managing books from their Profile page.
+export function BookEditor({ initialBook, onSave, onCancel }) {
+  const [form, setForm] = useState({
+    title: initialBook?.title || "",
+    author: initialBook?.author || "",
+    category: initialBook?.category || "Technology",
+    description: initialBook?.description || "",
+    imageUrl: initialBook?.imageUrl || ""
+  });
+  const [saving, setSaving] = useState(false);
+
+  const handleSubmit = async event => {
+    event.preventDefault();
+    if (typeof onSave !== "function") {
+      alert("Book editing is not connected yet. Please check the App.jsx handlers.");
+      return;
+    }
+    try {
+      setSaving(true);
+      await onSave({ ...initialBook, ...form });
+      onCancel?.();
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <form className="book-editor-form" onSubmit={handleSubmit}>
+      <label>Book Title</label>
+      <input value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} required />
+
+      <label>Author</label>
+      <input value={form.author} onChange={e => setForm({ ...form, author: e.target.value })} required />
+
+      <label>Category</label>
+      <select value={form.category} onChange={e => setForm({ ...form, category: e.target.value })} required>
+        {[
+          "Fiction", "Science", "Technology", "History", "Biography",
+          "Education", "Computer Science", "Mathematics", "Business",
+          "Literature", "Programming", "Other"
+        ].map(item => <option key={item} value={item}>{item}</option>)}
+      </select>
+
+      <label>Image URL</label>
+      <input value={form.imageUrl} onChange={e => setForm({ ...form, imageUrl: e.target.value })} placeholder="https://example.com/book-cover.jpg" />
+
+      <label>Description</label>
+      <textarea value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} rows="3" />
+
+      <div className="managed-book-actions">
+        <button type="submit" disabled={saving}>{saving ? "Saving..." : "Save Changes"}</button>
+        <button type="button" onClick={onCancel}>Cancel</button>
+      </div>
+    </form>
+  );
+}
 
 // RESERVATIONS
 
@@ -334,7 +464,14 @@ export function Favorites({
             <div className="library-book-card" key={book.id}>
 
               <div className="library-book-cover">
-                📖
+                {(book.imageUrl || book.coverImage || book.image) ? (
+                  <img
+                    src={book.imageUrl || book.coverImage || book.image}
+                    alt={`${book.title} cover`}
+                  />
+                ) : (
+                  <span>No Cover Image</span>
+                )}
               </div>
 
               <div className="library-book-info">
