@@ -11,6 +11,10 @@ const borrowingSchema = new mongoose.Schema({
     type: String,
     enum: ["Borrowed", "Returned"],
     default: "Borrowed"
+  },
+  review: {
+    rating: { type: Number, enum: [1, 2, 3, 4, 5] },
+    comment: { type: String, trim: true, maxlength: 1000 }
   }
 }, { timestamps: true });
 
@@ -20,6 +24,7 @@ borrowingSchema.set("toJSON", {
     ret.bookId = ret.book?.toString() || "";
 
     ret.title = ret.bookTitle;
+    ret.author = ret.book?.author || "";
     ret.userName = ret.userName || "";
 
     delete ret.__v;

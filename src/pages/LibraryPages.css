@@ -69,17 +69,17 @@
   background: white;
   border-radius: 15px;
   overflow: hidden;
-  box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
   transition: 0.3s;
 }
 
 .library-book-card:hover {
   transform: translateY(-5px);
-  box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
 }
 
 .library-book-cover {
-  height: 180px;
+  height: 115px;
   background: #e7f0ff;
   display: flex;
   justify-content: center;
@@ -198,7 +198,7 @@
   background: white;
   padding: 22px;
   border-radius: 13px;
-  box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
 }
 
 .library-list-card h3 {
@@ -297,7 +297,7 @@
   background: #fff;
   border: 1px solid #dbe3ef;
   border-radius: 14px;
-  box-shadow: 0 3px 12px rgba(0,0,0,.04);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
 }
 
 .home-add-book-form h3,
@@ -355,12 +355,120 @@
 }
 
 .home-add-book-actions button:disabled {
-  opacity: .6;
+  opacity: 0.6;
   cursor: wait;
 }
 
 @media (max-width: 650px) {
   .home-add-book-form {
     grid-template-columns: 1fr;
+  }
+}
+
+.book-review-form {
+  margin-top: 18px;
+  padding: 18px;
+  max-width: 520px;
+  background: #f8fafc;
+  border: 1px solid #dbeafe;
+  border-radius: 12px;
+  display: grid;
+  gap: 9px;
+}
+.book-review-form h4 {
+  margin: 0 0 4px;
+  color: #172554;
+}
+.book-review-form label {
+  font-weight: 600;
+  color: #334155;
+  font-size: 14px;
+}
+.book-review-form select,
+.book-review-form textarea {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font: inherit;
+  background: #fff;
+  box-sizing: border-box;
+}
+.book-review-form textarea {
+  resize: vertical;
+}
+.book-review-form button {
+  justify-self: start;
+  margin-top: 5px;
+}
+.book-review-display {
+  margin-top: 15px;
+  padding: 13px 15px;
+  border-radius: 10px;
+  background: #eff6ff;
+  color: #1e3a8a;
+  max-width: 520px;
+}
+.book-review-display p {
+  margin: 7px 0 0;
+  color: #334155;
+  white-space: pre-wrap;
+}
+
+/* Public catalogue loading and error states */
+.public-books-error {
+  margin: 12px 0 22px;
+  padding: 16px 18px;
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  background: #fff7f7;
+  color: #991b1b;
+}
+.public-books-error p {
+  margin: 0 0 10px;
+}
+.public-books-error button {
+  border: 0;
+  border-radius: 8px;
+  padding: 9px 15px;
+  background: #1d4ed8;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Review button sits to the left of the expandable review panel */
+.review-action-area {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-top: 16px;
+}
+.review-toggle-button {
+  flex: 0 0 auto;
+  min-width: 105px;
+  padding: 11px 17px;
+  border: 0;
+  border-radius: 9px;
+  background: #1d4ed8;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+.review-toggle-button:hover {
+  background: #1e40af;
+}
+.review-action-area .book-review-form {
+  margin-top: 0;
+  flex: 1;
+  min-width: 0;
+  max-width: 520px;
+}
+@media (max-width: 650px) {
+  .review-action-area {
+    flex-direction: column;
+  }
+  .review-action-area .book-review-form {
+    width: 100%;
   }
 }

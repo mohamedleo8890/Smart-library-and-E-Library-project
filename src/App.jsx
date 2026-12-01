@@ -165,6 +165,20 @@ function App() {
     catch (error) { alert(error.message); }
   };
 
+  const submitReview = async (borrowingId, review) => {
+    try {
+      const result = await apiRequest(`/library/borrowings/${borrowingId}/review`, {
+        method: "POST",
+        body: JSON.stringify(review)
+      });
+      await loadLibraryData();
+      alert(result.message || "Review submitted successfully.");
+    } catch (error) {
+      alert(error.message);
+      throw error;
+    }
+  };
+
   const currentUserId = currentUser?._id || currentUser?.id;
   const myBooks = books.filter(book => {
     const ownerId = book.createdBy?._id || book.createdBy?.id || book.createdBy;
@@ -172,7 +186,7 @@ function App() {
   });
 
   const sharedProps = {
-    user: currentUser, books, favorites, reservations, borrowings, myBooks,
+    user: currentUser, books, favorites, reservations, borrowings, myBooks, submitReview,
     toggleFavorite, addReservation, cancelReservation, borrowBook, returnBook,
     onSaveBook: handleSaveBook, onDeleteBook: handleDeleteBook, onAddBook: handleAddBook,
     onLogout: handleLogout

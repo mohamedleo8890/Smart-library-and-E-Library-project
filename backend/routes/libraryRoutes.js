@@ -6,6 +6,7 @@ const Borrowing = require("../models/Borrowing");
 const User = require("../models/User");
 const { protect, librarianOnly } = require("../middleware/auth");
 const router = express.Router();
+
 router.use(protect);
 // Librarian book management (Create, Read, Update, Delete).
 router.post("/books", librarianOnly, async (req, res) => {
@@ -249,4 +250,35 @@ router.patch("/borrowings/:id/return", librarianOnly, async (req, res) => {
       .json({ message: "Could not return book.", error: error.message });
   }
 });
+// Students can review a book only after it has been returned to them.
+router.post("/borrowings/:id/review", async (req, res) => {
+  try {
+    if (req.user.role !== "student") {
+      return res.status(403).json({ message: "Only students can submit book reviews." });
+    }
+    const rating = Number(req.body.rating);
+    const comment = typeof req.body.comment === "string" ? req.body.comment.trim() : "";
+    if (![1, 2, 3, 4, 5].includes(rating)) {
+      return res.status(400).json({ message: "Rating must be 1, 2, 3, 4, or 5." });
+    }
+    if (!comment || comment.length > 1000) {
+      return res.status(400).json({ message: "Please write a comment up to 1000 characters." });
+    }
+    const item = await Borrowing.findOne({ _id: req.params.id, user: req.user._id });
+    if (!item) return res.status(404).json({ message: "Borrowed book not found." });
+    if (item.status !== "Returned") {
+      return res.status(400).json({ message: "You can review a book after it has been returned." });
+    }
+    if (item.review?.rating) {
+      return res.status(409).json({ message: "You have already reviewed this book." });
+    }
+    item.review = { rating, comment };
+    await item.save();
+    await item.populate("book", "title author");
+    res.status(201).json({ message: "Review submitted successfully.", borrowing: item.toJSON() });
+  } catch (error) {
+    res.status(400).json({ message: "Could not submit review.", error: error.message });
+  }
+});
+
 module.exports = router;
