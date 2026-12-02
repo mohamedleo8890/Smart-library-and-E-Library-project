@@ -34,6 +34,7 @@ function App() {
   });
 
   const [books, setBooks] = useState([]);
+  const [myBooks, setMyBooks] = useState([]);
   const [favorites, setFavorites] = useState([]);
   const [reservations, setReservations] = useState([]);
   const [borrowings, setBorrowings] = useState([]);
@@ -44,6 +45,7 @@ function App() {
     try {
       const data = await api.getLibraryData();
       setBooks(data.books || []);
+      setMyBooks(data.myBooks || []);
       setFavorites(data.favorites || []);
       setReservations(data.reservations || []);
       setBorrowings(data.borrowings || []);
@@ -62,6 +64,7 @@ function App() {
         setIsCheckingSession(false);
         return;
       }
+
       try {
         const data = await api.getCurrentUser();
         setCurrentUser(data.user);
@@ -74,6 +77,7 @@ function App() {
         setIsCheckingSession(false);
       }
     };
+
     restoreSession();
   }, [loadLibraryData]);
 
@@ -89,6 +93,7 @@ function App() {
   const handleRegister = async (e) => {
     e.preventDefault();
     setMessage("");
+
     try {
       const data = await api.register({
         name: registerData.name,
@@ -97,11 +102,13 @@ function App() {
         role: registerData.role,
         department: registerData.department,
       });
+
       setMessage(data.message || "Account created successfully!");
       setLoginData({
         email: registerData.email,
         password: "",
       });
+
       setRegisterData({
         name: "",
         email: "",
@@ -109,6 +116,7 @@ function App() {
         role: "student",
         department: "",
       });
+
       setIsRegister(false);
     } catch (error) {
       setMessage(error.message);
@@ -125,15 +133,18 @@ function App() {
   const handleLogin = async (e) => {
     e.preventDefault();
     setMessage("");
+
     try {
       const data = await api.login(loginData);
       localStorage.setItem("smartLibraryToken", data.token);
       setCurrentUser(data.user);
       await loadLibraryData();
+
       setLoginData({
         email: "",
         password: "",
       });
+
       setMessage("");
     } catch (error) {
       localStorage.removeItem("smartLibraryToken");
@@ -146,13 +157,16 @@ function App() {
     localStorage.removeItem("smartLibraryToken");
     setCurrentUser(null);
     setBooks([]);
+    setMyBooks([]);
     setFavorites([]);
     setReservations([]);
     setBorrowings([]);
+
     setLoginData({
       email: "",
       password: "",
     });
+
     setMessage("");
     setIsRegister(false);
   };
@@ -173,6 +187,7 @@ function App() {
       alert("Only librarians can add books.");
       return;
     }
+
     try {
       const data = await api.addBook(book);
       await loadLibraryData();
@@ -180,6 +195,33 @@ function App() {
     } catch (error) {
       alert(error.message || "Failed to add book.");
       throw error;
+    }
+  };
+
+  // UPDATE BOOK
+  const handleUpdateBook = async (book) => {
+    try {
+      const data = await api.updateBook(book.id, book);
+      await loadLibraryData();
+      alert(data.message || "Book updated successfully!");
+    } catch (error) {
+      alert(error.message || "Could not update book.");
+      throw error;
+    }
+  };
+
+  // DELETE BOOK
+  const handleDeleteBook = async (bookId) => {
+    if (!window.confirm("Are you sure you want to delete this book?")) {
+      return;
+    }
+
+    try {
+      const data = await api.deleteBook(bookId);
+      await loadLibraryData();
+      alert(data.message || "Book deleted successfully!");
+    } catch (error) {
+      alert(error.message || "Could not delete book.");
     }
   };
 
@@ -217,6 +259,7 @@ function App() {
       alert("Only librarians can approve reservations.");
       return;
     }
+
     try {
       const data = await api.approveReservation(reservation.id);
       await loadLibraryData();
@@ -231,6 +274,7 @@ function App() {
       alert("Only librarians can return books.");
       return;
     }
+
     try {
       const data = await api.returnBook(borrowingId);
       await loadLibraryData();
@@ -240,18 +284,35 @@ function App() {
     }
   };
 
+  // SUBMIT BOOK REVIEW
+  const handleSubmitReview = async (borrowingId, review) => {
+    try {
+      const data = await api.submitReview(borrowingId, review);
+      await loadLibraryData();
+      alert(data.message || "Review submitted successfully!");
+    } catch (error) {
+      alert(error.message || "Could not submit review.");
+      throw error;
+    }
+  };
+
   const sharedProps = {
     user: currentUser,
     books,
+    myBooks,
     favorites,
     reservations,
     borrowings,
+    isLoading,
     toggleFavorite,
     addReservation,
     cancelReservation,
     borrowBook,
     returnBook,
+    submitReview: handleSubmitReview,
     onAddBook: handleAddBook,
+    onUpdateBook: handleUpdateBook,
+    onDeleteBook: handleDeleteBook,
     onLogout: handleLogout,
   };
 
@@ -259,6 +320,7 @@ function App() {
     if (isCheckingSession) {
       return <div className="loading-message">Checking session...</div>;
     }
+
     return currentUser ? component : <Navigate to="/" replace />;
   };
 
@@ -276,26 +338,32 @@ function App() {
               <div className="app">
                 <div className="background-circle circle-one"></div>
                 <div className="background-circle circle-two"></div>
+
                 <div className="book-container">
                   <div className="book">
                     <div className="left-page">
                       <div className="library-logo">📚</div>
                       <h2>Smart Library</h2>
                       <p>Your knowledge journey starts here.</p>
+
                       <div className="left-decoration">
                         <span></span>
                         <span></span>
                         <span></span>
                       </div>
+
                       <small>Discover. Read. Learn.</small>
                     </div>
+
                     <div className="right-page-background"></div>
+
                     <div className={`flip-page ${isRegister ? "flipped" : ""}`}>
                       {/* LOGIN PAGE */}
                       <div className="page-face front-page">
                         <div className="form-content">
                           <h1>Welcome Back</h1>
                           <p className="subtitle">Login to your account</p>
+
                           <form onSubmit={handleLogin}>
                             <label>Email Address</label>
                             <input
@@ -305,6 +373,7 @@ function App() {
                               onChange={handleLoginChange}
                               required
                             />
+
                             <label>Password</label>
                             <input
                               type="password"
@@ -313,11 +382,16 @@ function App() {
                               onChange={handleLoginChange}
                               required
                             />
+
                             <button type="submit" className="main-btn">
                               Login
                             </button>
                           </form>
-                          <p className="switch-text">Don't have an account?</p>
+
+                          <p className="switch-text">
+                            Don't have an account?
+                          </p>
+
                           <button
                             className="switch-btn"
                             type="button"
@@ -328,6 +402,7 @@ function App() {
                           >
                             Create Account →
                           </button>
+
                           {message && !isRegister && (
                             <small className="message">{message}</small>
                           )}
@@ -339,6 +414,7 @@ function App() {
                         <div className="form-content">
                           <h1>Create Account</h1>
                           <p className="subtitle">Join Smart Library</p>
+
                           <form onSubmit={handleRegister}>
                             <label>Full Name</label>
                             <input
@@ -347,6 +423,7 @@ function App() {
                               onChange={handleRegisterChange}
                               required
                             />
+
                             <label>Email Address</label>
                             <input
                               type="email"
@@ -355,6 +432,7 @@ function App() {
                               onChange={handleRegisterChange}
                               required
                             />
+
                             <label>Password</label>
                             <input
                               type="password"
@@ -363,6 +441,7 @@ function App() {
                               onChange={handleRegisterChange}
                               required
                             />
+
                             <label>Account Type</label>
                             <select
                               name="role"
@@ -373,6 +452,7 @@ function App() {
                               <option value="student">Student</option>
                               <option value="librarian">Librarian</option>
                             </select>
+
                             {registerData.role === "student" && (
                               <>
                                 <label>Department</label>
@@ -400,13 +480,16 @@ function App() {
                                 </select>
                               </>
                             )}
+
                             <button type="submit" className="main-btn">
                               Register
                             </button>
                           </form>
+
                           <p className="switch-text">
                             Already have an account?
                           </p>
+
                           <button
                             className="switch-btn"
                             type="button"
@@ -417,6 +500,7 @@ function App() {
                           >
                             ← Back to Login
                           </button>
+
                           {message && isRegister && (
                             <small className="message">{message}</small>
                           )}
@@ -434,28 +518,34 @@ function App() {
           path="/home"
           element={protectedPage(<Home {...sharedProps} />)}
         />
+
         <Route
           path="/explore"
           element={protectedPage(<ExploreBooks {...sharedProps} />)}
         />
+
         <Route
           path="/reservations"
           element={protectedPage(<Reservations {...sharedProps} />)}
         />
+
         <Route
           path="/borrowings"
           element={protectedPage(<Borrowings {...sharedProps} />)}
         />
+
         <Route
           path="/favorites"
           element={protectedPage(<Favorites {...sharedProps} />)}
         />
+
         <Route
           path="/profile"
           element={protectedPage(
             <Profile {...sharedProps} onUpdate={handleUpdateProfile} />,
           )}
         />
+
         <Route
           path="*"
           element={<Navigate to={currentUser ? "/home" : "/"} replace />}

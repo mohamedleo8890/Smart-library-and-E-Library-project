@@ -93,4 +93,10 @@ export const api = {
     apiRequest(`/library/borrowings/${id}/return`, {
       method: "PATCH",
     }),
+
+  submitReview: (id, review) =>
+    apiRequest(`/library/borrowings/${id}/review`, {
+      method: "POST",
+      body: JSON.stringify(review),
+    }),
 };
