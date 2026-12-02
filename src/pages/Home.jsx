@@ -9,27 +9,26 @@ export default function Home(props) {
   return (
     <div className="home-layout">
 
+      {/* SIDEBAR */}
       <Sidebar onLogout={onLogout} />
 
       <main className="home-container">
 
         {/* HEADER */}
-
         <header className="home-header">
           <div>
-            <h1>Welcome to Smart Library </h1>
+            <h1>Welcome to Smart Library</h1>
             <p>Your knowledge journey starts here.</p>
           </div>
 
           <div className="top-user">
             <div className="small-avatar">
-              {user.name.charAt(0).toUpperCase()}
+              {user?.name?.charAt(0)?.toUpperCase() || "U"}
             </div>
           </div>
         </header>
 
         {/* WELCOME BANNER */}
-
         <section className="welcome-banner">
           <div>
             <h2>Discover. Read. Learn.</h2>
@@ -39,7 +38,13 @@ export default function Home(props) {
               something new every day.
             </p>
 
-            <button onClick={() => document.getElementById("home-explore-books")?.scrollIntoView({ behavior: "smooth" })}>
+            <button
+              onClick={() =>
+                document
+                  .getElementById("home-explore-books")
+                  ?.scrollIntoView({ behavior: "smooth" })
+              }
+            >
               Explore Books
             </button>
           </div>
@@ -55,7 +60,6 @@ export default function Home(props) {
         </div>
 
       </main>
-
     </div>
   );
 }

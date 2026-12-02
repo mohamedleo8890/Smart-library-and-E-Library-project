@@ -3,15 +3,11 @@ import { Link } from "react-router-dom";
 import Sidebar from "../components/Sidebar";
 import "./LibraryPages.css";
 
-
 function PageLayout({ title, subtitle, user, onLogout, children }) {
   return (
     <div className="library-layout">
-
       <Sidebar onLogout={onLogout} />
-
       <main className="library-main">
-
         <header className="library-header">
           <div>
             <h1>{title}</h1>
@@ -23,14 +19,11 @@ function PageLayout({ title, subtitle, user, onLogout, children }) {
             </div>
           </div>
         </header>
-
         {children}
-
       </main>
     </div>
   );
 }
-
 
 // EXPLORE BOOKS
 
@@ -99,6 +92,8 @@ export function ExploreBooks({
                 await onAddBook(newBook);
                 setNewBook({ title: "", author: "", category: "Programming", description: "", imageUrl: "" });
                 setShowAddForm(false);
+              } catch (error) {
+                console.error("Error adding book:", error);
               } finally {
                 setSavingBook(false);
               }
@@ -140,7 +135,6 @@ export function ExploreBooks({
           value={search}
           onChange={e => setSearch(e.target.value)}
         />
-
         <select value={category} onChange={e => setCategory(e.target.value)}>
           {categories.map(item => (
             <option key={item} value={item}>{item}</option>
@@ -168,13 +162,11 @@ export function ExploreBooks({
                   <span>No Cover Image</span>
                 )}
               </div>
-
               <div className="library-book-info">
                 <span className="library-category">{book.category}</span>
                 <h3>{book.title}</h3>
                 <p>By {book.author}</p>
                 <p className="book-description">{book.description}</p>
-
                 {user ? (
                   <div className="book-actions">
                     <button className="favorite-button" onClick={() => toggleFavorite(book.id)}>
@@ -215,7 +207,6 @@ export function ExploreBooks({
   );
 }
 
-
 // Reusable editor for librarians managing books from their Profile page.
 export function BookEditor({ initialBook, onSave, onCancel }) {
   const [form, setForm] = useState({
@@ -237,6 +228,8 @@ export function BookEditor({ initialBook, onSave, onCancel }) {
       setSaving(true);
       await onSave({ ...initialBook, ...form });
       onCancel?.();
+    } catch (error) {
+      console.error("Error editing book:", error);
     } finally {
       setSaving(false);
     }
@@ -246,19 +239,14 @@ export function BookEditor({ initialBook, onSave, onCancel }) {
     <form className="book-editor-form" onSubmit={handleSubmit}>
       <label>Book Title</label>
       <input value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} required />
-
       <label>Author</label>
       <input value={form.author} onChange={e => setForm({ ...form, author: e.target.value })} required />
-
       <label>Category</label>
       <input value={form.category} onChange={e => setForm({ ...form, category: e.target.value })} required />
-
       <label>Image URL</label>
       <input value={form.imageUrl} onChange={e => setForm({ ...form, imageUrl: e.target.value })} placeholder="https://example.com/book-cover.jpg" />
-
       <label>Description</label>
       <textarea value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} rows="3" />
-
       <div className="managed-book-actions">
         <button type="submit" disabled={saving}>{saving ? "Saving..." : "Save Changes"}</button>
         <button type="button" onClick={onCancel}>Cancel</button>
@@ -283,35 +271,26 @@ export function Reservations({
       user={user}
       onLogout={onLogout}
     >
-
       <div className="library-list">
-
         {reservations.length === 0 ? (
           <p className="empty-message">
             You don't have any reservations yet.
           </p>
         ) : (
-
           reservations.map(item => (
-
             <div className="library-list-card" key={item.id}>
-
               <div>
                 <h3>{item.title}</h3>
                 <p>{item.author}</p>
                 <p>Reservation Date: {item.reservationDate}</p>
-
                 {user.role === "librarian" && (
                   <p>Reserved By: {item.userName}</p>
                 )}
-
                 <span className={`status-badge ${item.status.toLowerCase()}`}>
                   {item.status}
                 </span>
               </div>
-
               <div className="list-actions">
-
                 {user.role === "librarian" && item.status === "Pending" && (
                   <button
                     className="reserve-button"
@@ -320,7 +299,6 @@ export function Reservations({
                     Approve & Borrow
                   </button>
                 )}
-
                 {item.status === "Pending" && user.role === "student" && (
                   <button
                     className="cancel-button"
@@ -329,21 +307,14 @@ export function Reservations({
                     Cancel Reservation
                   </button>
                 )}
-
               </div>
-
             </div>
-
           ))
-
         )}
-
       </div>
-
     </PageLayout>
   );
 }
-
 
 // BORROWINGS
 
@@ -445,19 +416,14 @@ export function Favorites({
       user={user}
       onLogout={onLogout}
     >
-
       <div className="library-book-grid">
-
         {favoriteBooks.length === 0 ? (
           <p className="empty-message">
             You haven't added any favorites yet.
           </p>
         ) : (
-
           favoriteBooks.map(book => (
-
             <div className="library-book-card" key={book.id}>
-
               <div className="library-book-cover">
                 {(book.imageUrl || book.coverImage || book.image) ? (
                   <img
@@ -468,44 +434,31 @@ export function Favorites({
                   <span>No Cover Image</span>
                 )}
               </div>
-
               <div className="library-book-info">
-
                 <span className="library-category">
                   {book.category}
                 </span>
-
                 <h3>{book.title}</h3>
                 <p>By {book.author}</p>
-
                 <div className="book-actions">
-
                   <button
                     className="favorite-button"
                     onClick={() => toggleFavorite(book.id)}
                   >
                     ♥ Remove
                   </button>
-
                   <button
                     className="reserve-button"
                     onClick={() => addReservation(book)}
                   >
                     Reserve
                   </button>
-
                 </div>
-
               </div>
-
             </div>
-
           ))
-
         )}
-
       </div>
-
     </PageLayout>
   );
 }
