@@ -8,7 +8,6 @@ const { protect, librarianOnly } = require("../middleware/auth");
 const router = express.Router();
 
 router.use(protect);
-// Librarian book management (Create, Read, Update, Delete).
 router.post("/books", librarianOnly, async (req, res) => {
   try {
     const { title, author, category, description = "", imageUrl = "" } = req.body;
