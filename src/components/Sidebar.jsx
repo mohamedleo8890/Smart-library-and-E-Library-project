@@ -20,23 +20,23 @@ export default function Sidebar({ onLogout }) {
       <nav className="sidebar-menu">
 
         <NavLink to="/home">
-          ⌂ <span>Home</span>
+           <span>Home</span>
         </NavLink>
 
         <NavLink to="/reservations">
-          ▦ <span>My Reservations</span>
+           <span>My Reservations</span>
         </NavLink>
 
         <NavLink to="/borrowings">
-          ▤ <span>My Borrowings</span>
+           <span>My Borrowings</span>
         </NavLink>
 
         <NavLink to="/favorites">
-          ♥ <span>Favorites</span>
+           <span>Favorites</span>
         </NavLink>
 
         <NavLink to="/profile">
-          ● <span>Profile</span>
+           <span>Profile</span>
         </NavLink>
 
       </nav>

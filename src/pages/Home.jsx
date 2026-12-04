@@ -8,12 +8,10 @@ export default function Home(props) {
 
   return (
     <div className="home-layout">
-
       {/* SIDEBAR */}
       <Sidebar onLogout={onLogout} />
 
       <main className="home-container">
-
         {/* HEADER */}
         <header className="home-header">
           <div>
@@ -23,7 +21,11 @@ export default function Home(props) {
 
           <div className="top-user">
             <div className="small-avatar">
-              {user?.name?.charAt(0)?.toUpperCase() || "U"}
+              {user?.avatarUrl ? (
+                <img src={user.avatarUrl} alt="Profile" />
+              ) : (
+                <span>{user?.name?.charAt(0)?.toUpperCase() || "U"}</span>
+              )}
             </div>
           </div>
         </header>
@@ -34,8 +36,7 @@ export default function Home(props) {
             <h2>Discover. Read. Learn.</h2>
 
             <p>
-              Explore thousands of books and discover
-              something new every day.
+              Explore thousands of books and discover something new every day.
             </p>
 
             <button
@@ -49,16 +50,13 @@ export default function Home(props) {
             </button>
           </div>
 
-          <div className="banner-icon">
-            📚
-          </div>
+          <div className="banner-icon">📚</div>
         </section>
 
         {/* EXPLORE BOOKS */}
         <div id="home-explore-books">
           <ExploreBooks {...props} embedded />
         </div>
-
       </main>
     </div>
   );

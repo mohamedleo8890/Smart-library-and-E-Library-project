@@ -40,6 +40,17 @@ export default function Profile({
     setEditingBook(null);
   };
 
+  // Show a short description on Profile cards only.
+  const getShortDescription = (description = "") => {
+    const cleanDescription = description.trim();
+
+    if (cleanDescription.length <= 100) {
+      return cleanDescription;
+    }
+
+    return `${cleanDescription.slice(0, 100).trim()}...`;
+  };
+
   return (
     <div className="profile-app">
       {/* SIDEBAR */}
@@ -50,7 +61,11 @@ export default function Profile({
         <header className="profile-topbar">
           <div className="top-user">
             <div className="small-avatar">
-              {user.name.charAt(0).toUpperCase()}
+              {user?.avatarUrl ? (
+                <img src={user.avatarUrl} alt="Profile" />
+              ) : (
+                <span>{user?.name?.charAt(0)?.toUpperCase() || "U"}</span>
+              )}
             </div>
           </div>
         </header>
@@ -63,7 +78,11 @@ export default function Profile({
         {/* USER HEADER */}
         <section className="profile-banner">
           <div className="profile-avatar">
-            {user.name.charAt(0).toUpperCase()}
+            {user?.avatarUrl ? (
+              <img src={user.avatarUrl} alt="Profile" />
+            ) : (
+              <span>{user?.name?.charAt(0)?.toUpperCase() || "U"}</span>
+            )}
           </div>
 
           <div className="banner-divider"></div>
@@ -132,8 +151,44 @@ export default function Profile({
                   onChange={changeValue}
                 />
 
+                <label>Profile Picture</label>
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+
+                    if (file.size > 3 * 1024 * 1024) {
+                      alert("Please choose an image smaller than 3 MB.");
+                      e.target.value = "";
+                      return;
+                    }
+
+                    const reader = new FileReader();
+
+                    reader.onload = () => {
+                      setForm((current) => ({
+                        ...current,
+                        avatarUrl: String(reader.result || ""),
+                      }));
+                    };
+
+                    reader.readAsDataURL(file);
+                  }}
+                />
+
+                {form.avatarUrl && (
+                  <img
+                    className="profile-picture-preview"
+                    src={form.avatarUrl}
+                    alt="Profile preview"
+                  />
+                )}
+
                 <div className="edit-actions">
                   <button type="submit">Save Changes</button>
+
                   <button
                     type="button"
                     onClick={() => {
@@ -142,6 +197,19 @@ export default function Profile({
                     }}
                   >
                     Cancel
+                  </button>
+
+                  <button
+                    type="button"
+                    className="remove-profile-picture"
+                    onClick={() =>
+                      setForm((current) => ({
+                        ...current,
+                        avatarUrl: "",
+                      }))
+                    }
+                  >
+                    Remove
                   </button>
                 </div>
               </form>
@@ -202,9 +270,11 @@ export default function Profile({
                 <span>◷</span>
                 <div>
                   <h3>
-                    {borrowings.filter(
-                      (item) => item.status === "Borrowed"
-                    ).length}
+                    {
+                      borrowings.filter(
+                        (item) => item.status === "Borrowed"
+                      ).length
+                    }
                   </h3>
                   <p>Currently Borrowed</p>
                 </div>
@@ -214,9 +284,11 @@ export default function Profile({
                 <span>▦</span>
                 <div>
                   <h3>
-                    {reservations.filter(
-                      (item) => item.status === "Pending"
-                    ).length}
+                    {
+                      reservations.filter(
+                        (item) => item.status === "Pending"
+                      ).length
+                    }
                   </h3>
                   <p>Active Reservations</p>
                 </div>
@@ -237,6 +309,7 @@ export default function Profile({
         {user.role === "librarian" && (
           <section className="profile-card manage-books-section">
             <h2>Manage Added Books</h2>
+
             <p className="manage-books-subtitle">
               Edit or delete books that you added.
             </p>
@@ -246,10 +319,10 @@ export default function Profile({
                 You haven't added any books yet.
               </p>
             ) : (
-              <div className="managed-books-grid">
+              <div className="library-book-grid">
                 {myBooks.map((book) => (
                   <article
-                    className="library-book-card managed-book-card"
+                    className="library-book-card"
                     key={book.id}
                   >
                     <div className="library-book-cover">
@@ -267,7 +340,7 @@ export default function Profile({
                       )}
                     </div>
 
-                    <div className="library-book-info managed-book-details">
+                    <div className="library-book-info">
                       <span className="library-category">
                         {book.category}
                       </span>
@@ -275,11 +348,13 @@ export default function Profile({
                       <h3>{book.title}</h3>
                       <p>By {book.author}</p>
 
-                      {book.description && (
-                        <p className="book-description">
-                          {book.description}
-                        </p>
-                      )}
+                      {/* Short description on Profile only */}
+                      <p
+                        className="book-description profile-book-short-description"
+                        title={book.description || ""}
+                      >
+                        {getShortDescription(book.description || "")}
+                      </p>
 
                       {editingBook === book.id ? (
                         <BookEditor
@@ -288,7 +363,7 @@ export default function Profile({
                           onCancel={() => setEditingBook(null)}
                         />
                       ) : (
-                        <div className="book-actions managed-book-actions">
+                        <div className="book-actions">
                           <button
                             className="managed-edit-button"
                             onClick={() => setEditingBook(book.id)}

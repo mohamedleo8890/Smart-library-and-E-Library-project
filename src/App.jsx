@@ -311,7 +311,7 @@ function App() {
     returnBook,
     submitReview: handleSubmitReview,
     onAddBook: handleAddBook,
-    onUpdateBook: handleUpdateBook,
+    onSaveBook: handleUpdateBook,
     onDeleteBook: handleDeleteBook,
     onLogout: handleLogout,
   };

@@ -79,10 +79,12 @@ router.get("/me", protect, (req, res) => res.json({ user: req.user.toJSON() }));
 
 router.put("/profile", protect, async (req, res) => {
   try {
-    ["name", "department", "studentId", "phone"].forEach((field) => {
+    ["name", "department", "studentId", "phone", "avatarUrl"].forEach((field) => {
       if (req.body[field] !== undefined) req.user[field] = req.body[field];
     });
+
     await req.user.save();
+
     res.json({
       message: "Profile updated successfully!",
       user: req.user.toJSON(),

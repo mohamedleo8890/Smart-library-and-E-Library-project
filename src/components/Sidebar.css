@@ -87,3 +87,38 @@
     margin-top: 15px;
   }
 }
+
+/* On small screens */
+@media (max-width: 650px) {
+  .library-layout {
+    flex-direction: column;
+  }
+
+  .main-sidebar {
+    width: 100%;
+    min-width: 0;
+    min-height: auto;
+    height: auto;
+    flex: 0 0 auto;
+  }
+
+  .sidebar-menu {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .sidebar-menu a {
+    white-space: nowrap;
+  }
+
+  .sidebar-logout {
+    width: 100%;
+    margin-top: 15px;
+  }
+
+  .library-main {
+    width: 100%;
+    min-width: 0;
+  }
+}

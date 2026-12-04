@@ -80,7 +80,7 @@ router.delete("/books/:id", librarianOnly, async (req, res) => {
 
 router.get("/data", async (req, res) => {
   try {
-    const [books, favorites, reservations, borrowings] = await Promise.all([
+    const [books, favorites, reservations, borrowings, borrowingCounts] = await Promise.all([
       Book.find().sort({ title: 1 }),
       Favorite.find({ user: req.user._id }),
       Reservation.find(
@@ -95,11 +95,30 @@ router.get("/data", async (req, res) => {
         .populate("book", "title author")
         .populate("user", "name email")
         .sort({ createdAt: -1 }),
+      Borrowing.aggregate([
+        {
+          $group: {
+            _id: "$book",
+            count: { $sum: 1 }
+          }
+        }
+      ]),
     ]);
+
     const myBooks = req.user.role === "librarian" ? await Book.find({ createdBy: req.user._id }).sort({ createdAt: -1 }) : [];
+
+    const borrowedCounts = new Map(
+      borrowingCounts.map(item => [item._id.toString(), item.count])
+    );
+
+    const addBorrowedTimes = book => ({
+      ...book.toJSON(),
+      borrowedTimes: borrowedCounts.get(book._id.toString()) || 0
+    });
+
     res.json({
-      books: books.map((x) => x.toJSON()),
-      myBooks: myBooks.map((x) => x.toJSON()),
+      books: books.map(addBorrowedTimes),
+      myBooks: myBooks.map(addBorrowedTimes),
       favorites: favorites.map((x) => x.toJSON()),
       reservations: reservations.map((x) => x.toJSON()),
       borrowings: borrowings.map((x) => x.toJSON()),

@@ -1,4 +1,3 @@
-
 * {
   box-sizing: border-box;
 }
@@ -419,7 +418,7 @@
   background: #fff0f1;
 }
 
-/* RESPONSIVE */
+/* RESPONSIVE PROFILE */
 
 @media (max-width: 1050px) {
   .profile-sidebar {
@@ -508,107 +507,7 @@
   }
 }
 
-
-/* Librarian's managed books use the same card layout as Home / Explore Books. */
-.manage-books-section {
-  margin-top: 18px;
-  overflow: hidden;
-}
-
-.manage-books-section > h2 {
-  margin-bottom: 8px;
-}
-
-.manage-books-subtitle {
-  margin: 0 0 20px;
-  color: #64748b;
-}
-
-.managed-books-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 22px;
-  align-items: stretch;
-}
-
-.managed-book-card {
-  min-width: 0;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-}
-
-.managed-book-card .library-book-cover {
-  height: 180px;
-  min-height: 180px;
-  flex-shrink: 0;
-}
-
-.managed-book-card .library-book-cover img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.managed-book-details {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-width: 0;
-}
-
-.managed-book-details h3,
-.managed-book-details p {
-  overflow-wrap: anywhere;
-}
-
-.managed-book-details .book-description {
-  min-height: 35px;
-}
-
-.managed-book-actions {
-  margin-top: auto;
-}
-
-.managed-book-actions button {
-  flex: 1;
-  padding: 10px 12px;
-  border: 0;
-  border-radius: 8px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.managed-book-actions .managed-edit-button {
-  background: #1d4ed8;
-  color: #fff;
-}
-
-.managed-book-actions .managed-delete-button {
-  background: #fee2e2;
-  color: #b91c1c;
-}
-
-.managed-book-actions button:hover {
-  filter: brightness(0.96);
-}
-
-@media (max-width: 1050px) {
-  .managed-books-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 650px) {
-  .managed-books-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .managed-book-card .library-book-cover {
-    height: 190px;
-    min-height: 190px;
-  }
-}
+/* BOOK EDITOR */
 
 .book-editor-form {
   width: 100%;
@@ -631,7 +530,8 @@
 }
 
 .book-editor-form input,
-.book-editor-form textarea {
+.book-editor-form textarea,
+.book-editor-form select {
   width: 100%;
   padding: 12px 14px;
   border: 1px solid #cbd5e1;
@@ -646,7 +546,8 @@
 }
 
 .book-editor-form input:focus,
-.book-editor-form textarea:focus {
+.book-editor-form textarea:focus,
+.book-editor-form select:focus {
   border-color: #2563eb;
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
 }
@@ -701,4 +602,247 @@
   .book-editor-form .managed-book-actions {
     flex-direction: column;
   }
+}
+
+/* PROFILE PICTURE */
+
+.profile-avatar {
+  overflow: hidden;
+  padding: 0;
+}
+
+.profile-avatar img,
+.small-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.small-avatar {
+  overflow: hidden;
+  flex: 0 0 45px;
+  width: 45px;
+  height: 45px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.profile-picture-preview {
+  grid-column: 1 / -1;
+  display: block;
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center;
+  border: 3px solid #d9f5e5;
+}
+
+.profile-edit-form input[type="file"] {
+  grid-column: 1 / -1;
+  padding: 8px;
+  background: #f8fafc;
+}
+
+.remove-profile-picture {
+  border: 1px solid #fecaca !important;
+  border-radius: 8px;
+  padding: 9px 13px;
+  background: #fff1f2 !important;
+  color: #be123c !important;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.remove-profile-picture:hover {
+  background: #ffe4e6 !important;
+}
+
+/* PROFILE AVATAR DIMENSIONS */
+
+.profile-avatar {
+  width: 115px;
+  height: 115px;
+  display: flex;
+  justify-content: center;
+  flex: 0 0 115px;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.profile-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.small-avatar {
+  width: 45px;
+  height: 45px;
+  flex: 0 0 45px;
+  overflow: hidden;
+  border-radius: 50%;
+  padding: 0;
+}
+
+/* PREVENT PROFILE BANNER OVERFLOW */
+
+.profile-banner {
+  min-width: 0;
+}
+
+@media (max-width: 650px) {
+  .profile-banner {
+    align-items: center;
+    gap: 14px;
+  }
+
+  .profile-avatar {
+    width: 82px;
+    height: 82px;
+    flex: 0 0 82px;
+  }
+
+  .banner-info {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .banner-info p {
+    overflow-wrap: anywhere;
+  }
+}
+
+/* MANAGE ADDED BOOKS - MATCH HOME AND FAVORITES */
+
+.manage-books-section {
+  margin-top: 18px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.manage-books-section > h2 {
+  margin-bottom: 8px;
+}
+
+.manage-books-subtitle {
+  margin: 0 0 20px;
+  color: #64748b;
+}
+
+/* Same responsive grid */
+.manage-books-section .library-book-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+  width: 100%;
+  align-items: stretch;
+}
+
+/* Same card layout */
+.manage-books-section .library-book-card {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Portrait book cover */
+.manage-books-section .library-book-cover {
+  width: 100%;
+  height: 265px;
+  min-height: 265px;
+  flex-shrink: 0;
+  background: #fff;
+  overflow: hidden;
+}
+
+.manage-books-section .library-book-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+
+/* Card information */
+.manage-books-section .library-book-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.manage-books-section .library-book-info h3,
+.manage-books-section .library-book-info p {
+  overflow-wrap: anywhere;
+}
+
+/* Edit and Delete buttons */
+.manage-books-section .book-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 15px;
+}
+
+.manage-books-section .book-actions button {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 8px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.manage-books-section .managed-edit-button {
+  background: #176c58;
+  color: white;
+}
+
+.manage-books-section .managed-delete-button {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.manage-books-section .book-actions button:hover {
+  filter: brightness(0.95);
+}
+
+/* Medium screens: two cards */
+@media (min-width: 651px) and (max-width: 1050px) {
+  .manage-books-section .library-book-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Small screens: one card */
+@media (max-width: 650px) {
+  .manage-books-section .library-book-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .manage-books-section .library-book-cover {
+    height: 265px;
+    min-height: 265px;
+  }
+}
+
+.profile-book-short-description {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  min-height: 0;
+  line-height: 1.5;
 }
