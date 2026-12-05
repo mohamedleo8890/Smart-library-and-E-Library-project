@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import Sidebar from "../components/Sidebar";
+import Sidebar, { ThemeToggle } from "../components/Sidebar";
 import "./LibraryPages.css";
 
 const BOOK_CATEGORIES = [
@@ -90,7 +90,7 @@ function BookInfoModal({ book, onClose }) {
   );
 }
 
-function PageLayout({ title, subtitle, user, onLogout, children }) {
+function PageLayout({ title, subtitle, user, onLogout, darkMode, onToggleDarkMode, children }) {
   return (
     <div className="library-layout">
       <Sidebar onLogout={onLogout} />
@@ -103,6 +103,7 @@ function PageLayout({ title, subtitle, user, onLogout, children }) {
           </div>
 
           <div className="top-user">
+            <ThemeToggle darkMode={darkMode} onToggleDarkMode={onToggleDarkMode} />
             <div className="small-avatar">
               {user?.avatarUrl ? (
                 <img src={user.avatarUrl} alt="Profile" />
@@ -129,6 +130,8 @@ export function ExploreBooks({
   addReservation,
   onAddBook,
   onLogout,
+  darkMode,
+  onToggleDarkMode,
   publicBooksLoading = false,
   publicBooksError = "",
   retryPublicBooks,
@@ -416,6 +419,8 @@ export function ExploreBooks({
       subtitle="Discover your next favorite book."
       user={user}
       onLogout={onLogout}
+      darkMode={darkMode}
+      onToggleDarkMode={onToggleDarkMode}
     >
       {content}
     </PageLayout>
@@ -570,7 +575,9 @@ export function Reservations({
   reservations,
   cancelReservation,
   borrowBook,
-  onLogout
+  onLogout,
+  darkMode,
+  onToggleDarkMode
 }) {
   return (
     <PageLayout
@@ -578,6 +585,8 @@ export function Reservations({
       subtitle="Manage your book reservations."
       user={user}
       onLogout={onLogout}
+      darkMode={darkMode}
+      onToggleDarkMode={onToggleDarkMode}
     >
       <div className="library-list">
         {reservations.length === 0 ? (
@@ -635,7 +644,9 @@ export function Borrowings({
   borrowings = [],
   returnBook,
   submitReview,
-  onLogout
+  onLogout,
+  darkMode,
+  onToggleDarkMode
 }) {
   const [ratings, setRatings] = useState({});
   const [comments, setComments] = useState({});
@@ -675,6 +686,8 @@ export function Borrowings({
       subtitle="Track your borrowed books and review returned books."
       user={user}
       onLogout={onLogout}
+      darkMode={darkMode}
+      onToggleDarkMode={onToggleDarkMode}
     >
       <div className="library-list">
         {borrowings.length === 0 ? (
@@ -804,7 +817,9 @@ export function Favorites({
   favorites,
   toggleFavorite,
   addReservation,
-  onLogout
+  onLogout,
+  darkMode,
+  onToggleDarkMode
 }) {
   const [infoBook, setInfoBook] = useState(null);
 
@@ -818,6 +833,8 @@ export function Favorites({
       subtitle="Your personal collection of favorite books."
       user={user}
       onLogout={onLogout}
+      darkMode={darkMode}
+      onToggleDarkMode={onToggleDarkMode}
     >
       <div className="library-book-grid">
         {favoriteBooks.length === 0 ? (

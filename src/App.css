@@ -1,3 +1,15 @@
+:root {
+  --page: #f4ead7;
+  --page-front: #fffaf0;
+  --page-back: #fdf7e9;
+  --heading: #173d63;
+  --text: #34516c;
+  --muted: #8996a5;
+  --primary: #205b8b;
+  --primary-hover: #123e70;
+  --border: #d8dce2;
+}
+
 * {
   margin: 0;
   padding: 0;
@@ -15,12 +27,7 @@ body {
   align-items: center;
   overflow: hidden;
   position: relative;
-  background: linear-gradient(
-    135deg,
-    #071b3a,
-    #123e70,
-    #2475aa
-  );
+  background: linear-gradient(135deg, #071b3a, #123e70, #2475aa);
 }
 
 /* Background */
@@ -28,7 +35,7 @@ body {
 .background-circle {
   position: absolute;
   border-radius: 50%;
-  background: rgba(255,255,255,0.06);
+  background: rgba(255, 255, 255, 0.06);
 }
 
 .circle-one {
@@ -59,7 +66,7 @@ body {
   display: flex;
   position: relative;
   transform-style: preserve-3d;
-  filter: drop-shadow(0 25px 30px rgba(0,0,0,0.35));
+  filter: drop-shadow(0 25px 30px rgba(0, 0, 0, 0.35));
 }
 
 /* Left Page */
@@ -67,7 +74,7 @@ body {
 .left-page {
   width: 50%;
   height: 100%;
-  background: #f4ead7;
+  background: var(--page);
   border-radius: 8px 0 0 8px;
   padding: 45px 25px;
   text-align: center;
@@ -111,15 +118,15 @@ body {
 
 .left-page small {
   font-size: 10px;
-  color: #8996a5;
+  color: var(--muted);
 }
 
-/* Right Page Background */
+/* Right Page */
 
 .right-page-background {
   width: 50%;
   height: 100%;
-  background: #f4ead7;
+  background: var(--page);
   border-radius: 0 8px 8px 0;
 }
 
@@ -131,14 +138,9 @@ body {
   height: 100%;
   right: 0;
   top: 0;
-
   transform-origin: left center;
   transform-style: preserve-3d;
-
-  transition: transform 1s cubic-bezier(
-    0.645, 0.045, 0.355, 1
-  );
-
+  transition: transform 1s cubic-bezier(0.645, 0.045, 0.355, 1);
   z-index: 5;
 }
 
@@ -153,16 +155,14 @@ body {
   inset: 0;
   width: 100%;
   height: 100%;
-  background: #fffaf0;
+  background: var(--page-front);
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-
   display: flex;
   justify-content: center;
   align-items: center;
-
-  padding: 20px;
-  overflow: hidden;
+  padding: 25px;
+  overflow-y: auto;
 }
 
 .front-page {
@@ -172,26 +172,10 @@ body {
 .back-page {
   transform: rotateY(180deg);
   border-radius: 8px 0 0 8px;
-  background: #fdf7e9;
+  background: var(--page-back);
 }
 
 /* Forms */
-.page-face {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  background: #fffaf0;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-
-  display: flex;
-  justify-content: center;
-  align-items: center;
-
-  padding: 25px;
-  overflow-y: auto;
-}
 
 .form-content {
   width: 100%;
@@ -202,13 +186,13 @@ body {
 .form-content h1 {
   font-family: Georgia, serif;
   font-size: 27px;
-  color: #173d63;
+  color: var(--heading);
   margin-bottom: 6px;
 }
 
 .subtitle {
   font-size: 12px;
-  color: #8996a5;
+  color: var(--muted);
   margin-bottom: 14px;
 }
 
@@ -216,7 +200,7 @@ body {
   display: block;
   font-size: 12px;
   font-weight: bold;
-  color: #34516c;
+  color: var(--text);
   margin-bottom: 5px;
 }
 
@@ -224,7 +208,7 @@ body {
 .form-content select {
   width: 100%;
   height: 36px;
-  border: 1px solid #d8dce2;
+  border: 1px solid var(--border);
   border-radius: 5px;
   padding: 0 10px;
   outline: none;
@@ -236,7 +220,7 @@ body {
 .form-content input:focus,
 .form-content select:focus {
   border-color: #347bb0;
-  box-shadow: 0 0 0 2px rgba(52,123,176,0.1);
+  box-shadow: 0 0 0 2px rgba(52, 123, 176, 0.1);
 }
 
 .main-btn {
@@ -245,7 +229,7 @@ body {
   margin-top: 5px;
   border: none;
   border-radius: 5px;
-  background: #205b8b;
+  background: var(--primary);
   color: white;
   font-weight: bold;
   cursor: pointer;
@@ -253,7 +237,7 @@ body {
 }
 
 .main-btn:hover {
-  background: #123e70;
+  background: var(--primary-hover);
 }
 
 .switch-text {
@@ -268,7 +252,7 @@ body {
   margin: 7px auto 0;
   background: none;
   border: none;
-  color: #205b8b;
+  color: var(--primary);
   font-weight: bold;
   font-size: 12px;
   cursor: pointer;
@@ -283,6 +267,7 @@ body {
 }
 
 /* Responsive */
+
 @media (max-width: 800px) {
   .book-container {
     width: 100%;
@@ -347,29 +332,219 @@ body {
   .form-content label {
     font-size: 10px;
   }
-}
-
-  .page-face {
-    padding: 12px;
-  }
 
   .form-content input {
     height: 32px;
     font-size: 9px;
   }
 
-    .form-content select {
-  width: 100%;
-  padding: 12px;
-  margin-bottom: 15px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  outline: none;
-  background: white;
+  .form-content select {
+    height: 32px;
+    font-size: 11px;
+  }
+}
+
+/* =========================
+   SMART LIBRARY DARK THEME
+   Applied when App.jsx adds body.dark-mode
+   ========================= */
+
+body.dark-mode {
+  color-scheme: dark;
+  background: #0f172a;
+  color: #e2e8f0;
+}
+
+/* Main page backgrounds and text */
+
+body.dark-mode .home-layout,
+body.dark-mode .home-container,
+body.dark-mode .library-layout,
+body.dark-mode .library-main,
+body.dark-mode .profile-app,
+body.dark-mode .profile-main {
+  background: #0f172a !important;
+  color: #e2e8f0 !important;
+}
+
+body.dark-mode .home-header h1,
+body.dark-mode .embedded-explore-heading h2,
+body.dark-mode .section-header h2,
+body.dark-mode .profile-heading h1,
+body.dark-mode .profile-card > h2,
+body.dark-mode .library-header h1,
+body.dark-mode .library-book-info h3,
+body.dark-mode .library-list-card h3 {
+  color: #f8fafc !important;
+}
+
+body.dark-mode .home-header p,
+body.dark-mode .embedded-explore-heading p,
+body.dark-mode .profile-heading p,
+body.dark-mode .library-header p,
+body.dark-mode .library-book-info p,
+body.dark-mode .library-list-card p,
+body.dark-mode .manage-books-subtitle {
+  color: #cbd5e1 !important;
+}
+
+/* Cards and content surfaces */
+
+body.dark-mode .stat-card,
+body.dark-mode .featured-card,
+body.dark-mode .category-card,
+body.dark-mode .recent-book,
+body.dark-mode .library-book-card,
+body.dark-mode .library-list-card,
+body.dark-mode .empty-message,
+body.dark-mode .profile-card,
+body.dark-mode .book-info-modal {
+  background: #1e293b !important;
+  color: #e2e8f0 !important;
+  border-color: #475569 !important;
+}
+
+body.dark-mode .library-book-cover,
+body.dark-mode .book-cover,
+body.dark-mode .book-info-modal-cover {
+  background: #334155 !important;
+  color: #cbd5e1 !important;
+}
+
+body.dark-mode .library-book-cover img,
+body.dark-mode .book-cover img,
+body.dark-mode .book-info-modal-cover img {
+  background: #334155 !important;
+}
+
+body.dark-mode .library-category,
+body.dark-mode .book-info-button {
+  background: #334155 !important;
+  color: #93c5fd !important;
+  border-color: #475569 !important;
+}
+
+/* Search, filters, forms and editable fields */
+
+body.dark-mode input,
+body.dark-mode select,
+body.dark-mode textarea,
+body.dark-mode .profile-topbar input,
+body.dark-mode .profile-edit-form input,
+body.dark-mode .home-add-book-form,
+body.dark-mode .book-review-form,
+body.dark-mode .book-editor-form {
+  background: #1e293b !important;
+  color: #f8fafc !important;
+  border-color: #475569 !important;
+}
+
+body.dark-mode input::placeholder,
+body.dark-mode textarea::placeholder {
+  color: #94a3b8 !important;
+}
+
+body.dark-mode option {
+  background: #1e293b;
+  color: #f8fafc;
+}
+
+body.dark-mode .home-add-book-form h3,
+body.dark-mode .home-add-book-form label,
+body.dark-mode .book-review-form h4,
+body.dark-mode .book-review-form label,
+body.dark-mode .book-editor-form label,
+body.dark-mode .profile-edit-form label,
+body.dark-mode .info-row strong,
+body.dark-mode .info-row span {
+  color: #e2e8f0 !important;
+}
+
+/* Profile banner and profile details */
+
+body.dark-mode .profile-banner {
+  background: linear-gradient(105deg, #1e293b, #263b36) !important;
+  border-color: #475569 !important;
+}
+
+body.dark-mode .banner-info p {
+  color: #cbd5e1 !important;
+}
+
+body.dark-mode .profile-avatar {
+  border-color: #334155 !important;
+}
+
+body.dark-mode .activity-item {
+  background: #263449 !important;
+  border-color: #475569 !important;
+}
+
+body.dark-mode .activity-item p {
+  color: #cbd5e1 !important;
+}
+
+body.dark-mode .book-editor-form .managed-book-actions button:last-child,
+body.dark-mode .home-add-book-actions button:last-child {
+  background: #475569 !important;
+  color: #f8fafc !important;
+}
+
+body.dark-mode .edit-information,
+body.dark-mode .profile-logout {
+  background: #1e293b !important;
+  color: #93c5fd !important;
+  border-color: #475569 !important;
+}
+
+body.dark-mode .book-review-display {
+  background: #1e3a5f !important;
+  color: #dbeafe !important;
+}
+
+body.dark-mode .book-review-display p,
+body.dark-mode .book-info-modal-content p {
+  color: #cbd5e1 !important;
+}
+
+/* Keep the welcome banner and primary action buttons colorful */
+
+body.dark-mode .welcome-banner {
+  background: linear-gradient(120deg, #172554, #1d4ed8) !important;
+}
+
+body.dark-mode .welcome-banner button {
+  background: #f8fafc !important;
+  color: #1d4ed8 !important;
+}
+
+body.dark-mode .theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 13px;
+  border: 1px solid #475569;
+  border-radius: 9px;
+  background: #1e293b;
+  color: #f8fafc;
+  font: inherit;
   font-size: 14px;
   cursor: pointer;
 }
 
-.form-content select:focus {
-  border-color: #2563eb;
+body.dark-mode .theme-toggle:hover {
+  background: #334155;
+}
+
+/* Modal close button and secondary controls */
+
+body.dark-mode .book-info-close {
+  background: #475569 !important;
+  color: #f8fafc !important;
+}
+
+body.dark-mode .book-editor-cover-preview img {
+  background: #334155 !important;
+  border-color: #475569 !important;
 }

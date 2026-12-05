@@ -1,10 +1,10 @@
 import React from "react";
-import Sidebar from "../components/Sidebar";
+import Sidebar, { ThemeToggle } from "../components/Sidebar";
 import { ExploreBooks } from "./LibraryPages";
 import "./Home.css";
 
 export default function Home(props) {
-  const { user, onLogout } = props;
+  const { user, onLogout, darkMode, onToggleDarkMode } = props;
 
   return (
     <div className="home-layout">
@@ -20,6 +20,7 @@ export default function Home(props) {
           </div>
 
           <div className="top-user">
+            <ThemeToggle darkMode={darkMode} onToggleDarkMode={onToggleDarkMode} />
             <div className="small-avatar">
               {user?.avatarUrl ? (
                 <img src={user.avatarUrl} alt="Profile" />

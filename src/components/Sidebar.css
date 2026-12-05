@@ -89,6 +89,7 @@
 }
 
 /* On small screens */
+
 @media (max-width: 650px) {
   .library-layout {
     flex-direction: column;
@@ -121,4 +122,31 @@
     width: 100%;
     min-width: 0;
   }
+}
+
+/* Theme button on the Home page */
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 13px;
+  border: 1px solid #dbe3ef;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #172554;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.theme-toggle:hover {
+  background: #eff6ff;
+}
+
+.theme-toggle-icon {
+  font-size: 16px;
+  line-height: 1;
 }

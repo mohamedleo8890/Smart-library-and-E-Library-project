@@ -14,6 +14,14 @@ import { api } from "./services/api";
 
 function App() {
   const [currentUser, setCurrentUser] = useState(null);
+  const [darkMode, setDarkMode] = useState(
+    () => localStorage.getItem("smartLibraryTheme") === "dark"
+  );
+
+  useEffect(() => {
+    document.body.classList.toggle("dark-mode", darkMode);
+    localStorage.setItem("smartLibraryTheme", darkMode ? "dark" : "light");
+  }, [darkMode]);
   const [isRegister, setIsRegister] = useState(false);
   const [message, setMessage] = useState("");
   const [isCheckingSession, setIsCheckingSession] = useState(() =>
@@ -298,6 +306,8 @@ function App() {
 
   const sharedProps = {
     user: currentUser,
+    darkMode,
+    onToggleDarkMode: () => setDarkMode((current) => !current),
     books,
     myBooks,
     favorites,

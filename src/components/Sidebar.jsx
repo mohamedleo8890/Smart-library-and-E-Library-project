@@ -2,6 +2,21 @@ import React from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import "./Sidebar.css";
 
+export function ThemeToggle({ darkMode, onToggleDarkMode }) {
+  return (
+    <button
+      type="button"
+      className="theme-toggle"
+      onClick={onToggleDarkMode}
+      aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}
+      title={darkMode ? "Switch to light mode" : "Switch to dark mode"}
+    >
+      <span className="theme-toggle-icon">{darkMode ? "☀" : "☾"}</span>
+      <span>{darkMode ? "Light" : "Dark"}</span>
+    </button>
+  );
+}
+
 export default function Sidebar({ onLogout }) {
   const navigate = useNavigate();
 

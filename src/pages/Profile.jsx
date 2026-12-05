@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import Sidebar from "../components/Sidebar";
+import Sidebar, { ThemeToggle } from "../components/Sidebar";
 import { BookEditor } from "./LibraryPages";
 import "./Profile.css";
 
@@ -13,6 +13,8 @@ export default function Profile({
   myBooks = [],
   onSaveBook,
   onDeleteBook,
+  darkMode,
+  onToggleDarkMode,
 }) {
   const [editing, setEditing] = useState(false);
   const [editingBook, setEditingBook] = useState(null);
@@ -60,6 +62,7 @@ export default function Profile({
       <main className="profile-main">
         <header className="profile-topbar">
           <div className="top-user">
+            <ThemeToggle darkMode={darkMode} onToggleDarkMode={onToggleDarkMode} />
             <div className="small-avatar">
               {user?.avatarUrl ? (
                 <img src={user.avatarUrl} alt="Profile" />
