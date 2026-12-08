@@ -20,6 +20,8 @@ body {
   font-family: Arial, sans-serif;
 }
 
+/* Background */
+
 .app {
   min-height: 100vh;
   display: flex;
@@ -29,8 +31,6 @@ body {
   position: relative;
   background: linear-gradient(135deg, #071b3a, #123e70, #2475aa);
 }
-
-/* Background */
 
 .background-circle {
   position: absolute;
@@ -344,10 +344,7 @@ body {
   }
 }
 
-/* =========================
-   SMART LIBRARY DARK THEME
-   Applied when App.jsx adds body.dark-mode
-   ========================= */
+/* SMART LIBRARY DARK THEME */
 
 body.dark-mode {
   color-scheme: dark;
@@ -424,7 +421,7 @@ body.dark-mode .book-info-button {
   border-color: #475569 !important;
 }
 
-/* Search, filters, forms and editable fields */
+/* Search, filters and dashboard forms */
 
 body.dark-mode input,
 body.dark-mode select,
@@ -547,4 +544,21 @@ body.dark-mode .book-info-close {
 body.dark-mode .book-editor-cover-preview img {
   background: #334155 !important;
   border-color: #475569 !important;
+}
+
+/* Login and Register stay light in dark mode */
+
+body.dark-mode .app {
+  color-scheme: light;
+}
+
+body.dark-mode .app .form-content input,
+body.dark-mode .app .form-content select {
+  background: #fff !important;
+  color: #000 !important;
+  border-color: #d8dce2 !important;
+}
+
+body.dark-mode .app .form-content input::placeholder {
+  color: #666 !important;
 }

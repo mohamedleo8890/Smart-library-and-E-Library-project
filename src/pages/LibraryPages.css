@@ -914,3 +914,14 @@
     max-height: 220px;
   }
 }
+
+/* Keep the same grid column sizes for every category */
+.library-book-grid {
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  width: 100%;
+}
+
+.library-book-grid .library-book-card {
+  width: 100%;
+  max-width: none;
+}
