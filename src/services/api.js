@@ -1,4 +1,4 @@
-const API_URL = "http://localhost:5000/api";
+const API_URL = "https://smart-library-and-e-library-project-opal.vercel.app/api";
 
 async function apiRequest(endpoint, options = {}) {
   const token = localStorage.getItem("smartLibraryToken");
